@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { Botao, Foto, mola } from "./pecas.jsx";
+import { LinhaDoTempo } from "./linha.jsx";
 
 const aoVer = { once: true, amount: 0.25 };
 
@@ -154,32 +155,6 @@ function Galeria() {
   );
 }
 
-/* 2. Git log: a linha se desenha conforme a rolagem */
-function Commits() {
-  const ref = useRef(null);
-  const parado = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.6"] });
-  const desenho = useSpring(scrollYProgress, { stiffness: 110, damping: 26 });
-  return (
-    <div className="vidro-fosco vidro-noite p-5 font-mono text-[.95em] sm:p-7">
-      <p>$ git log --reverse</p>
-      <ol ref={ref} className="relative mt-4 space-y-6 pl-8">
-        <motion.span aria-hidden="true" style={{ scaleY: parado ? 1 : desenho }} className="absolute top-2 bottom-2 left-1.5 w-1 origin-top rounded bg-ceu" />
-        {DADOS.historia.map((c, i) => (
-          <motion.li key={i} className="relative wrap-anywhere" initial={{ opacity: 0, x: 40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.6 }} transition={mola}>
-            <motion.span
-              aria-hidden="true" className="absolute top-1.5 -left-8 size-4 rounded-full bg-ouro"
-              initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 300, damping: 12, delay: 0.15 }}
-            />
-            <span className="block text-ouro">{c.ano}</span>
-            {c.texto}
-          </motion.li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
 /* 3. Quiz */
 function Quiz({ feito, concluir }) {
   const total = DADOS.quiz.length;
@@ -284,7 +259,22 @@ function Carta({ resposta }) {
 }
 
 const Fotos = p => (p.feito ? <Galeria /> : <AbrirPasta {...p} />);
-const Historia = p => (p.feito ? <Commits /> : <RodarGitLog {...p} />);
+// 2. O git log abre a página da linha do tempo
+function Historia(p) {
+  const [aberta, setAberta] = useState(false);
+  return (
+    <>
+      {p.feito ? (
+        <div className="vidro-fosco vidro-noite grid justify-items-start gap-4 p-5 sm:p-7">
+          <p className="relative font-mono">$ git log --reverse --graph</p>
+          <p className="relative">{DADOS.projetos.length} projetos em três anos.</p>
+          <div className="relative"><Botao onClick={() => setAberta(true)}>Abrir a linha do tempo</Botao></div>
+        </div>
+      ) : <RodarGitLog {...p} concluir={() => { p.concluir(); setAberta(true); }} />}
+      <LinhaDoTempo aberta={aberta} fechar={() => setAberta(false)} />
+    </>
+  );
+}
 const Recados = p => (p.feito ? <Mural /> : <Consultar {...p} />);
 function Pense({ feito, concluir }) {
   const [resposta, setResposta] = useState("");

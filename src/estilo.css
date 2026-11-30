@@ -71,3 +71,17 @@
 html[data-leve] .vidro { backdrop-filter: blur(8px) saturate(170%); }
 html[data-leve="2"] :is(.vidro, .vidro-fosco) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(40 100 190 / .42); }
 html[data-leve="2"] .vidro-fosco.vidro-noite { background: rgb(3 23 58 / .82); }
+
+/* Fundo da linha do tempo: o do Minhas Músicas (2 manchas se movendo), preto com o azul da sala e mais forte */
+.manchas { position: absolute; inset: 0 0 auto; height: 100vh; height: 100dvh; overflow: hidden; background: #000; pointer-events: none; }
+.manchas::before, .manchas::after { content: ""; position: absolute; width: 130vmax; height: 130vmax; border-radius: 50%; will-change: transform; }
+.manchas::before { left: calc(5% - 65vmax); top: calc(5% - 65vmax); background: radial-gradient(circle, rgb(45 120 255 / .95), transparent 62%); opacity: .85; animation: mancha-1 3.6s ease-in-out infinite alternate; }
+.manchas::after { left: calc(95% - 65vmax); top: calc(95% - 65vmax); background: radial-gradient(circle, rgb(5 66 190), transparent 62%); opacity: .9; animation: mancha-2 4.6s ease-in-out infinite alternate; }
+@keyframes mancha-1 { to { transform: translate(71.5vw, 65vh) scale(1.1); } }
+@keyframes mancha-2 { to { transform: translate(-65vw, -71.5vh) scale(.9); } }
+@media (max-width: 480px) and (orientation: portrait) {
+  .manchas::before, .manchas::after { width: 140vw; height: 140vw; }
+  .manchas::before { left: calc(5% - 70vw); top: calc(5% - 70vw); }
+  .manchas::after { left: calc(95% - 70vw); top: calc(95% - 70vw); }
+}
+@media (prefers-reduced-motion: reduce) { .manchas::before, .manchas::after { animation: none; } }

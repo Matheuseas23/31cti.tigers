@@ -1,0 +1,184 @@
+// Linha do tempo: abre quando ele roda o git log. Cada projeto numa janela com o site ao vivo.
+// Só os que têm rolagem (rola: true no dados.js) aceitam interação: clicar no card liga, clicar fora ou Esc desliga.
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { Botao, mola } from "./pecas.jsx";
+
+const ANOS = [[2024, "1º ano"], [2025, "2º ano"], [2026, "3º ano"]];
+const TELA = [1280, 800]; // o site é aberto como numa tela de computador e reduzido
+
+/* O site de verdade, só montado perto da tela (poupa memória). Sem internet, fica a foto. */
+function SiteAoVivo({ p, raiz, ativo }) {
+  const caixa = useRef(null);
+  const perto = useInView(caixa, { root: raiz, margin: "250px 0px" });
+  const [escala, setEscala] = useState(0.4);
+  const [rede, setRede] = useState(false);
+  const [pronto, setPronto] = useState(false);
+  useEffect(() => {
+    const o = new ResizeObserver(([e]) => setEscala(e.contentRect.width / TELA[0]));
+    o.observe(caixa.current);
+    return () => o.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!perto) { setRede(false); setPronto(false); return; }
+    let vivo = true;
+    fetch(p.url, { mode: "no-cors", referrerPolicy: "no-referrer" }).then(() => vivo && setRede(true)).catch(() => {});
+    return () => { vivo = false; };
+  }, [perto, p.url]);
+  return (
+    <div ref={caixa} className="relative aspect-[8/5] overflow-hidden rounded-b-2xl bg-noite">
+      <img src={`assets/linha/${p.foto}.webp`} alt={`Tela do projeto ${p.nome}`} className="absolute inset-0 size-full object-cover object-top" />
+      {rede && (
+        <iframe
+          src={p.url} title={`${p.nome} ao vivo`} tabIndex={ativo ? 0 : -1} sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer"
+          onLoad={() => setTimeout(() => setPronto(true), 500)}
+          style={{ width: TELA[0], height: TELA[1], transform: `scale(${escala})`, pointerEvents: ativo ? "auto" : "none" }}
+          className={`absolute top-0 left-0 origin-top-left border-0 bg-white transition-opacity duration-500 ${pronto ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
+      {pronto && (
+        <span className="pointer-events-none absolute right-3 bottom-3 flex items-center gap-2 rounded-full bg-black/75 px-3 py-1 text-sm font-bold text-white">
+          <motion.i className="size-2.5 rounded-full bg-[#ff4b4b]" animate={{ opacity: [1, 0.2] }} transition={{ duration: 0.8, repeat: Infinity, repeatType: "reverse" }} />
+          ao vivo
+        </span>
+      )}
+    </div>
+  );
+}
+
+function Projeto({ p, i, raiz, ativo, ativar }) {
+  const ref = useRef(null);
+  const parado = useReducedMotion();
+  const lado = i % 2 ? 1 : -1; // par à esquerda, ímpar à direita
+  const { scrollYProgress } = useScroll({ target: ref, container: raiz, offset: ["start end", "end start"] });
+  const s = useSpring(scrollYProgress, { stiffness: 120, damping: 26 });
+  const giro = useTransform(s, [0, 0.38, 0.62, 1], parado ? [0, 0, 0, 0] : [lado * -26, 0, 0, lado * 12]);
+  const tomba = useTransform(s, [0, 0.38, 0.62, 1], parado ? [0, 0, 0, 0] : [16, 0, 0, -10]);
+  const x = useTransform(s, [0, 0.38], parado ? [0, 0] : [lado * 120, 0]);
+  const escala = useTransform(s, [0, 0.4, 0.6, 1], parado ? [1, 1, 1, 1] : [0.8, 1, 1, 0.9]);
+  const textoX = useTransform(s, [0, 0.42], parado ? [0, 0] : [lado * -90, 0]);
+  const brilho = useTransform(s, [0.05, 0.35, 0.75, 1], parado ? [1, 1, 1, 1] : [0, 1, 1, 0.35]);
+  const chegou = useInView(ref, { root: raiz, once: true, margin: "-35% 0px -35% 0px" });
+  const Moldura = p.rola ? motion.button : motion.div;
+  return (
+    <li ref={ref} className="relative grid items-center gap-6 pl-12 lg:grid-cols-2 lg:gap-28 lg:pl-0" style={{ perspective: 1400 }}>
+      {/* o ponto do commit */}
+      <span aria-hidden="true" className="absolute top-6 left-4 z-10 -translate-x-1/2 lg:top-1/2 lg:left-1/2 lg:-translate-y-1/2">
+        <motion.i className="block size-6 rounded-full border-4 border-black bg-ouro" initial={{ scale: 0 }} animate={{ scale: chegou ? 1 : 0.5, backgroundColor: chegou ? "#e8a13c" : "#4b87d5" }} transition={{ type: "spring", stiffness: 320, damping: 12 }} />
+        {chegou && <motion.i className="absolute inset-0 rounded-full border-3 border-ouro" initial={{ scale: 1, opacity: 1 }} animate={{ scale: 3.6, opacity: 0 }} transition={{ duration: 0.9 }} />}
+      </span>
+      <motion.div style={{ x, rotateY: giro, rotateX: tomba, scale: escala, opacity: brilho }} className={`min-w-0 will-change-transform ${lado > 0 ? "lg:order-2" : ""}`}>
+        <Moldura
+          {...(p.rola ? { type: "button", onClick: e => { e.stopPropagation(); ativar(i); }, "aria-pressed": ativo, "aria-label": `${ativo ? "Rolando" : "Rolar"} o site ${p.nome}` } : {})}
+          animate={{ boxShadow: ativo ? "0 0 0 4px #e8a13c, 0 0 70px rgb(232 161 60 / .55)" : "0 0 0 1px rgb(255 255 255 / .22), 0 26px 70px rgb(0 0 0 / .65)" }}
+          whileHover={p.rola && !ativo ? { y: -8 } : undefined} transition={mola}
+          className="block w-full overflow-hidden rounded-2xl bg-noite text-left"
+        >
+          <span className="flex items-center gap-2 bg-linear-to-b from-[#16386f] to-[#0b2450] px-4 py-2.5">
+            <i className="size-3 rounded-full bg-[#ff5f57]" /><i className="size-3 rounded-full bg-[#febc2e]" /><i className="size-3 rounded-full bg-[#28c840]" />
+            <b className="min-w-0 flex-1 truncate pl-2">{p.nome}</b>
+            {p.rola && <span className={`rounded-full px-3 text-sm font-bold whitespace-nowrap ${ativo ? "bg-ouro text-noite" : "bg-white/15"}`}>{ativo ? "Clique fora para soltar" : "Clique para rolar"}</span>}
+          </span>
+          <SiteAoVivo p={p} raiz={raiz} ativo={ativo} />
+        </Moldura>
+      </motion.div>
+      <motion.div style={{ x: textoX, opacity: brilho }} className={`min-w-0 font-mono ${lado > 0 ? "lg:order-1 lg:text-right" : ""}`}>
+        <p className="text-ouro">commit {p.hash}</p>
+        <h3 className="font-titulo text-[clamp(2rem,4vw,3.6rem)] leading-tight uppercase">{p.nome}</h3>
+        <p className="text-white/80">{p.data}</p>
+        <p className="mt-2 wrap-anywhere">“{p.commit}”</p>
+        {p.primeiro && <p className="mt-3 inline-block rounded-full bg-ouro px-4 py-1 font-sans font-bold text-noite">1º commit: {p.primeiro}</p>}
+      </motion.div>
+    </li>
+  );
+}
+
+function Ano({ ano, nome, raiz }) {
+  const ref = useRef(null);
+  const parado = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, container: raiz, offset: ["start end", "end start"] });
+  const x = useTransform(scrollYProgress, [0, 1], parado ? ["0%", "0%"] : ["22%", "-22%"]);
+  return (
+    <div ref={ref} className="relative grid place-items-center py-10">
+      <motion.p aria-hidden="true" style={{ x, WebkitTextStroke: "3px rgb(120 170 255 / .55)" }} className="font-titulo text-[clamp(7rem,26vw,22rem)] leading-none text-transparent select-none">{ano}</motion.p>
+      <motion.h2 className="absolute rounded-full bg-white px-8 py-2 font-titulo text-[clamp(1.8rem,4vw,3.2rem)] text-royal uppercase" initial={{ scale: 0, rotate: -8 }} whileInView={{ scale: 1, rotate: -3 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 260, damping: 14 }}>{nome}</motion.h2>
+    </div>
+  );
+}
+
+/* O comando é digitado sozinho no topo da página */
+function Digitado({ texto }) {
+  const parado = useReducedMotion();
+  const [n, setN] = useState(parado ? texto.length : 0);
+  useEffect(() => {
+    if (n >= texto.length) return;
+    const id = setTimeout(() => setN(n + 1), 55);
+    return () => clearTimeout(id);
+  }, [n, texto]);
+  return <p className="min-h-[1.6em] font-mono text-ouro" aria-label={texto}>{texto.slice(0, n)}<motion.span aria-hidden="true" animate={{ opacity: [1, 0] }} transition={{ duration: 0.5, repeat: Infinity, repeatType: "reverse" }}>▌</motion.span></p>;
+}
+
+function Pagina({ fechar }) {
+  const raiz = useRef(null), lista = useRef(null), botao = useRef(null);
+  const parado = useReducedMotion();
+  const [ativo, setAtivo] = useState(null);
+  const { scrollYProgress } = useScroll({ target: lista, container: raiz, offset: ["start 0.6", "end 0.6"] });
+  const linha = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
+  const ponta = useTransform(linha, v => `${v * 100}%`);
+  useEffect(() => {
+    const antes = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    botao.current?.focus({ preventScroll: true });
+    return () => { document.documentElement.style.overflow = antes; };
+  }, []);
+  useEffect(() => {
+    const tecla = e => { if (e.key !== "Escape") return; if (ativo !== null) setAtivo(null); else fechar(); };
+    addEventListener("keydown", tecla);
+    return () => removeEventListener("keydown", tecla);
+  }, [ativo, fechar]);
+  return (
+    <motion.div
+      ref={raiz} role="dialog" aria-modal="true" aria-label="Linha do tempo dos projetos" onClick={() => setAtivo(null)}
+      className={`fixed inset-0 z-50 overflow-x-hidden overscroll-contain bg-black text-white [scrollbar-gutter:stable] ${ativo === null ? "overflow-y-auto" : "overflow-y-hidden"}`} /* com um site ativo, só ele rola */
+      initial={{ opacity: 0, y: "12vh" }} animate={{ opacity: 1, y: 0, transitionEnd: { transform: "none" } }} exit={{ opacity: 0, y: "8vh" }} transition={{ duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
+    >
+      <div aria-hidden="true" className="sticky top-0 h-0 w-full"><div className="manchas" /></div>
+      <div className="sticky top-4 z-30 flex h-0 justify-end px-4"><button ref={botao} type="button" onClick={fechar} className="h-11 rounded-full bg-white px-5 font-bold text-royal shadow-lg">Voltar para a atividade</button></div>
+      <div className="relative mx-auto w-[min(1280px,100%-2rem)] pb-32">
+        <header className="grid min-h-[78vh] content-center gap-4">
+          <Digitado texto="$ git log --reverse --graph" />
+          <motion.h1 className="font-titulo text-[clamp(3.4rem,13vw,11rem)] leading-[.95] uppercase" initial={{ opacity: 0, x: -80 }} animate={{ opacity: 1, x: 0 }} transition={{ ...mola, delay: 0.5 }}>Linha do<br />tempo</motion.h1>
+          <motion.p className="max-w-[34em] text-[1.15em]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }}>Três anos de aula, site por site. As telas estão ao vivo.</motion.p>
+          <motion.span aria-hidden="true" className="mt-4 block h-16 w-1 rounded bg-ouro" animate={parado ? {} : { scaleY: [0.2, 1, 0.2], originY: 0 }} transition={{ duration: 1.6, repeat: Infinity }} />
+        </header>
+        <div ref={lista} className="relative">
+          <span aria-hidden="true" className="absolute inset-y-0 left-4 w-1 -translate-x-1/2 rounded bg-white/15 lg:left-1/2" />
+          <motion.span aria-hidden="true" style={{ scaleY: parado ? 1 : linha }} className="absolute inset-y-0 left-4 w-1.5 -translate-x-1/2 origin-top rounded bg-linear-to-b from-[#6db2ff] via-white to-ouro lg:left-1/2" />
+          {!parado && <motion.span aria-hidden="true" style={{ top: ponta }} className="absolute left-4 z-20 size-5 -translate-1/2 rounded-full bg-white shadow-[0_0_30px_10px_rgb(120_180_255/.9)] lg:left-1/2" />}
+          {ANOS.map(([ano, nome], a) => (
+            <section key={ano} aria-label={nome}>
+              <Ano ano={ano} nome={nome} raiz={raiz} />
+              <ol className="space-y-24 lg:space-y-36">
+                {DADOS.projetos.map((p, i) => p.ano === ano && <Projeto key={p.nome} p={p} i={i} raiz={raiz} ativo={ativo === i} ativar={setAtivo} />)}
+              </ol>
+              <ul className="relative mx-auto mt-20 grid max-w-3xl gap-4 pl-12 lg:pl-0">
+                {DADOS.historia.filter(h => h.ano === nome).map((h, i) => (
+                  <motion.li key={i} className="rounded-2xl border border-white/25 bg-noite px-6 py-4 text-center text-[1.15em] wrap-anywhere" initial={{ opacity: 0, scale: 0.7, rotate: i % 2 ? 4 : -4 }} whileInView={{ opacity: 1, scale: 1, rotate: 0 }} viewport={{ once: true, amount: 0.6 }} transition={{ ...mola, delay: i * 0.08 }}>{h.texto}</motion.li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+        <footer className="grid justify-items-center gap-6 pt-28 text-center">
+          <motion.p className="font-titulo text-[clamp(2.4rem,8vw,6.5rem)] leading-none uppercase" initial={{ opacity: 0, scale: 0.6 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={mola}>HEAD → 31CTI Tigers</motion.p>
+          <Botao onClick={fechar}>Voltar para a atividade</Botao>
+        </footer>
+      </div>
+    </motion.div>
+  );
+}
+
+export function LinhaDoTempo({ aberta, fechar }) {
+  return createPortal(<AnimatePresence>{aberta && <Pagina fechar={fechar} />}</AnimatePresence>, document.body);
+}
