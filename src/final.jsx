@@ -91,7 +91,7 @@ function Cena({ nome, fechar, parado }) {
   if (nome === "memoria") return <Frase pequena="Hoje rotina," grande="amanhã memória" />;
   if (nome === "foto") return (
     <motion.div initial={{ scale: 1.15, rotate: 3 }} animate={{ scale: 1, rotate: -1 }} transition={{ duration: parado ? 0 : 6, ease: "easeOut" }}>
-      <Foto src={DADOS.fotoDaTurma} alt="Foto da turma 31CTI" vazio="[foto da turma com o Marcinho]" className="h-[min(70vh,700px)] w-[min(1050px,90vw)] border-[10px] border-solid border-white shadow-2xl" />
+      <Foto src={DADOS.fotoDaTurma} alt="Foto da turma 31CTI" vazio="[foto da turma com o Marcio]" className="h-[min(70vh,700px)] w-[min(1050px,90vw)] border-[10px] border-solid border-white shadow-2xl" />
     </motion.div>
   );
   if (nome === "creditos") return (

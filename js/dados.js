@@ -7,14 +7,14 @@
    ============================================================ */
 const DADOS = {
 
-  // Tarefa 1: SÓ fotos com o Marcinho (pedido da turma)
+  // Tarefa 1: SÓ fotos com o Marcio (pedido da turma)
   fotos: [
     { foto: "assets/fotos/tech-week-26.jpg", legenda: "Semana do TI 2026", foco: "50% 60%" },
     { foto: "assets/fotos/palco.jpg", legenda: "Semana do TI 2026", foco: "50% 58%" },
-    { foto: "", legenda: "[foto com o Marcinho]" },
-    { foto: "", legenda: "[foto com o Marcinho]" },
-    { foto: "", legenda: "[foto com o Marcinho]" },
-    { foto: "", legenda: "[foto com o Marcinho]" }
+    { foto: "", legenda: "[foto com o Marcio]" },
+    { foto: "", legenda: "[foto com o Marcio]" },
+    { foto: "", legenda: "[foto com o Marcio]" },
+    { foto: "", legenda: "[foto com o Marcio]" }
   ],
 
   // Tarefa 2: a história, em formato de "git log"
@@ -40,7 +40,7 @@ const DADOS = {
     { frase: "Libera mais cedo!", certa: "turma" }
   ],
 
-  // Tarefa 4: um item por aluno (foto do aluno com o Marcinho)
+  // Tarefa 4: um item por aluno (foto do aluno com o Marcio)
   alunos: [
     { nome: "Matheus Garcia", foto: "", recado: "[recado do Matheus]" },
     { nome: "[nome]", foto: "", recado: "[recado]" },
@@ -58,6 +58,6 @@ const DADOS = {
   ],
 
   // Final
-  fotoDaTurma: "",          // a turma com o Marcinho, ex.: "assets/fotos/turma.jpg"
+  fotoDaTurma: "",          // a turma com o Marcio, ex.: "assets/fotos/turma.jpg"
   musica: ""                // ex.: "assets/musica.mp3"
 };
