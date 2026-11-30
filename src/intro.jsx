@@ -1,4 +1,4 @@
-// Intro: o tigre da logo é desenhado, ruge, o C aparece, TIGERS é escrito ao lado e a pata do tigre rasga a palavra.
+// Intro: o tigre da logo é desenhado, o C aparece, TIGERS é escrito ao lado e a pata do tigre rasga a palavra.
 // Qualquer clique, tecla ou rolagem pula. Para tirar: INTRO = false. Para testar um instante: ?intro=4.7 (segundos)
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
@@ -7,13 +7,15 @@ import { FIM, IMAGENS, montaAbertura } from "./abertura.js";
 
 const INTRO = true;
 const ABERTURA = true; // o tigre que morde TIGERS, antes da intro (abertura.js). Para testar um instante dela: ?abertura=3.2
+const RUGIDO = false; // true = o tigre da logo ruge antes de o C aparecer
 const busca = new URLSearchParams(location.search);
 const congelado = busca.has("intro") ? Number(busca.get("intro")) : null;
 const congelaAb = busca.has("abertura") ? Number(busca.get("abertura")) : null;
 export const TEM_INTRO = INTRO && !busca.has("ensaio");
 
 // Tempos (segundos)
-const T = { logo: 0.2, cheia: 1.45, rugido: 2.15, c: 3.85, palavra: 5.45, pata: 7.1, golpe: 8.3, fim: 10.4 };
+const S = RUGIDO ? 0 : 1.75; // sem rugido, tudo depois da logo vem antes
+const T = { logo: 0.2, cheia: 1.45, rugido: 2.15, c: 3.85 - S, palavra: 5.45 - S, pata: 7.1 - S, golpe: 8.3 - S, fim: 10.4 - S };
 const GOLPE = 0.25;
 
 // Onde fica o C dentro da logo (512x512), para ele aparecer depois do tigre
@@ -24,7 +26,7 @@ const AREA_C = [
 // 0 = boca fechada, 1 = rugido
 function abreBoca(t) {
   const d = t - T.rugido;
-  if (d < 0.22 || d > 1.8) return 0;
+  if (!RUGIDO || d < 0.22 || d > 1.8) return 0;
   if (d < 0.6) { const u = (d - 0.22) / 0.38; return suave(u) * (0.35 + 0.65 * u) ; } // abre devagar e estoura
   if (d < 1.35) return 0.95 + Math.sin(d * 47) * 0.035 + Math.sin(d * 31) * 0.015;
   return (1 - suave((d - 1.35) / 0.45)) * 0.95;
@@ -196,7 +198,7 @@ function monta(tela, [logo, rugido, ...poses]) {
     }
   });
 
-  // logo sem o C (o C só aparece depois do rugido)
+  // logo sem o C (o C aparece depois)
   const semC = novaTela(512, 512), sm = semC.getContext("2d");
   sm.drawImage(logo, 0, 0, 512, 512); sm.fillStyle = FUNDO; sm.globalCompositeOperation = "source-atop";
   for (const [x, y, r2] of [[361, 183, 6], [356.5, 181, 4.5], [197, 337, 8], [193, 322, 7]]) { sm.beginPath(); sm.arc(x, y, r2, 0, 7); sm.fill(); }
@@ -215,8 +217,8 @@ function monta(tela, [logo, rugido, ...poses]) {
     const u = t - T.logo;
     if (u < 0) return;
     const cheia = suave((t - T.cheia) / 0.55), o = abreBoca(t), r1 = t - T.rugido;
-    const lado = suave((t - T.c - 1.05) / 0.75), lx = mix(0, LOGO.x, lado), lg = mix(1.6, 1, lado); // ruge grande no centro e depois vai para o lado
-    const folego = r1 > 0 && r1 < 0.45 ? Math.sin((r1 / 0.45) * Math.PI) * 0.04 : 0, zoom = lg * (1 + o * 0.1 - folego);
+    const lado = suave((t - T.c - 1.05) / 0.75), lx = mix(0, LOGO.x, lado), lg = mix(1.6, 1, lado); // grande no centro e depois vai para o lado
+    const folego = RUGIDO && r1 > 0 && r1 < 0.45 ? Math.sin((r1 / 0.45) * Math.PI) * 0.04 : 0, zoom = lg * (1 + o * 0.1 - folego);
     ctx.save();
     ctx.translate(lx + Math.sin(t * 71) * 2.6 * o, LOGO.y - folego * 420 + (9 + Math.cos(t * 83) * 2.2) * o); ctx.rotate(Math.sin(t * 9) * 0.02 * o);
     ctx.scale((LOGO.r / 256) * zoom, (LOGO.r / 256) * zoom); ctx.translate(-256, -256);
@@ -396,7 +398,7 @@ export function Intro({ acabar }) {
     addEventListener("resize", mudou);
     const limite = setTimeout(() => { if (!peca) fim(); }, 6000); // imagens não vieram: abre o site
     Promise.all([
-      Promise.all(["logo-tigers.png", "rugido.webp", "pata-0.webp", "pata-1.webp", "pata-2.webp", "pata-3.webp"].map(n => carrega("assets/" + n))),
+      Promise.all(["logo-tigers.png", RUGIDO && "rugido.webp", "pata-0.webp", "pata-1.webp", "pata-2.webp", "pata-3.webp"].map(n => n && carrega("assets/" + n))),
       document.fonts.load('100px "Anton"', "TIGERS"),
       // se a abertura não carregar, a intro começa direto
       ABERTURA && congelado === null ? Promise.all(IMAGENS.map(n => carrega("assets/" + n))).catch(() => null) : null
