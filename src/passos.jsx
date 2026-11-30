@@ -4,6 +4,84 @@ import { Botao, Foto, mola } from "./pecas.jsx";
 
 const aoVer = { once: true, amount: 0.25 };
 
+/* ---------- Tarefas: ele faz, e o site marca sozinho ---------- */
+
+// 1. Clicar na pasta
+function AbrirPasta({ concluir }) {
+  return (
+    <div className="vidro grid justify-items-center gap-2 p-8 text-center">
+      <motion.button type="button" onClick={concluir} whileHover={{ scale: 1.08, rotate: -3 }} whileTap={{ scale: 0.92 }} className="relative grid justify-items-center gap-2 rounded-2xl p-3">
+        <svg viewBox="0 0 96 72" className="h-auto w-28" aria-hidden="true">
+          <path d="M4 14a8 8 0 0 1 8-8h22l9 10h41a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8z" fill="#e8a13c" />
+          <path d="M4 28h88v32a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8z" fill="#f6c578" />
+        </svg>
+        <span className="font-mono">turma_31cti</span>
+      </motion.button>
+      <p className="relative">Clique na pasta para abrir.</p>
+    </div>
+  );
+}
+
+// 2 e 4. Digitar no terminal ou no MySQL
+function Digitar({ antes, depois, rotulo, certo, erro, botao, concluir }) {
+  const [valor, setValor] = useState("");
+  const [aviso, setAviso] = useState("");
+  function enviar(e) {
+    e.preventDefault();
+    const limpo = valor.trim().toLowerCase().replace(/\s+/g, " ").replace(/;$/, "").trim();
+    if (limpo === certo) concluir();
+    else setAviso(limpo ? "Deu erro! " + erro(limpo) : "Digite antes de executar.");
+  }
+  return (
+    <form onSubmit={enviar} className="vidro-fosco vidro-noite p-5 font-mono sm:p-7">
+      <div className="relative flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span>{antes}</span>
+        <input
+          value={valor} onChange={e => setValor(e.target.value)} aria-label={rotulo}
+          autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false}
+          className="min-h-11 w-40 min-w-0 flex-1 rounded-lg border border-white/40 bg-white/10 px-3 text-ouro"
+        />
+        {depois && <span>{depois}</span>}
+      </div>
+      <p role="status" className="relative min-h-[1.6em] pt-2 text-ouro wrap-anywhere">{aviso}</p>
+      <div className="relative mt-2 flex flex-wrap items-center gap-3 font-sans">
+        <Botao as="submit">{botao}</Botao>
+        <button type="button" onClick={() => setValor(certo)} className="min-h-11 rounded-full px-3 underline underline-offset-4">Preencher para mim</button>
+      </div>
+    </form>
+  );
+}
+const RodarGitLog = p => <Digitar {...p} antes="$" rotulo="Comando do terminal" certo="git log" botao="Executar" erro={c => `O comando "${c}" não é o pedido.`} />;
+const Consultar = p => <Digitar {...p} antes="SELECT recado FROM" depois=";" rotulo="Nome da tabela" certo="alunos" botao="Executar" erro={c => `A tabela "${c}" não existe.`} />;
+
+// 5. Responder com as próprias palavras (a resposta não é enviada nem guardada)
+function Responder({ concluir }) {
+  const [valor, setValor] = useState("");
+  return (
+    <form onSubmit={e => { e.preventDefault(); if (valor.trim()) concluir(valor.trim()); }} className="vidro grid gap-4 p-5 sm:p-7">
+      <label className="relative grid gap-2">
+        Sua resposta:
+        <textarea value={valor} onChange={e => setValor(e.target.value)} required rows={2} maxLength={200} className="w-full rounded-2xl border border-white/40 bg-noite/50 p-3" />
+      </label>
+      <div className="relative"><Botao as="submit">Responder</Botao></div>
+    </form>
+  );
+}
+
+// 6. Deploy
+export function Publicar({ concluir }) {
+  return (
+    <div className="vidro grid justify-items-center gap-3 p-8 text-center">
+      <p className="relative">Último passo. Pode publicar.</p>
+      <motion.div className="relative" animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 1.6, repeat: Infinity }}>
+        <Botao onClick={concluir} className="px-10 text-xl">Deploy</Botao>
+      </motion.div>
+    </div>
+  );
+}
+
+/* ---------- O que cada tarefa revela ---------- */
+
 /* 1. Fotos: cada uma cai no lugar e balança de leve com a rolagem */
 function Polaroide({ item, i, abrir }) {
   const ref = useRef(null);
@@ -38,7 +116,7 @@ function Polaroide({ item, i, abrir }) {
   );
 }
 
-function Fotos() {
+function Galeria() {
   const [aberta, setAberta] = useState(null);
   const fechar = useRef(null);
   useEffect(() => {
@@ -77,7 +155,7 @@ function Fotos() {
 }
 
 /* 2. Git log: a linha se desenha conforme a rolagem */
-function Historia() {
+function Commits() {
   const ref = useRef(null);
   const parado = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.6"] });
@@ -103,7 +181,7 @@ function Historia() {
 }
 
 /* 3. Quiz */
-function Quiz() {
+function Quiz({ feito, concluir }) {
   const total = DADOS.quiz.length;
   const [n, setN] = useState(0);
   const [resposta, setResposta] = useState(null);
@@ -139,7 +217,7 @@ function Quiz() {
               {resposta ? (
                 <>
                   <p>{retorno()}</p>
-                  <Botao onClick={() => { setResposta(null); setN(n + 1); }}>{n < total - 1 ? "Próxima" : "Ver resultado"}</Botao>
+                  <Botao onClick={() => { setResposta(null); setN(n + 1); if (n === total - 1 && !feito) concluir(); }}>{n < total - 1 ? "Próxima" : "Ver resultado"}</Botao>
                 </>
               ) : (
                 <div className="flex flex-wrap justify-center gap-3">
@@ -155,7 +233,7 @@ function Quiz() {
 }
 
 /* 4. Recados: entram dos lados */
-function Recados() {
+function Mural() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {DADOS.alunos.map((a, i) => (
@@ -195,19 +273,29 @@ function Paragrafo({ texto }) {
     </p>
   );
 }
-function Carta() {
+function Carta({ resposta }) {
   return (
     <div className="vidro-fosco vidro-noite p-6 text-[1.12em] leading-loose sm:p-10"><div className="relative mx-auto max-w-[34em] space-y-6">
+      {resposta && <p className="text-ouro wrap-anywhere">A sua resposta: “{resposta}”</p>}
+      <p className="font-pincel text-3xl leading-tight">A nossa resposta:</p>
       {DADOS.carta.map((t, i) => <Paragrafo key={i} texto={t} />)}
     </div></div>
   );
+}
+
+const Fotos = p => (p.feito ? <Galeria /> : <AbrirPasta {...p} />);
+const Historia = p => (p.feito ? <Commits /> : <RodarGitLog {...p} />);
+const Recados = p => (p.feito ? <Mural /> : <Consultar {...p} />);
+function Pense({ feito, concluir }) {
+  const [resposta, setResposta] = useState("");
+  return feito ? <Carta resposta={resposta} /> : <Responder concluir={r => { setResposta(r); concluir(); }} />;
 }
 
 export const PASSOS = [
   { etiqueta: "VS Code", texto: <>Abra a pasta <code>turma_31cti</code> e veja o que tem dentro</>, Conteudo: Fotos },
   { etiqueta: "Terminal", texto: <>Rode <code>git log</code> para ver os commits dos três anos</>, Conteudo: Historia },
   { etiqueta: "TESTE", linha: true, texto: <>Quem fala isso: o professor ou a turma?</>, Conteudo: Quiz },
-  { etiqueta: "MySQL", texto: <>Execute <code>SELECT recado FROM alunos</code></>, Conteudo: Recados },
-  { etiqueta: "PENSE", linha: true, texto: <>Quantas vidas um professor muda em três anos?</>, Conteudo: Carta },
-  { etiqueta: "Vercel", texto: <>Publique o projeto: clique em <code>Deploy</code></>, Conteudo: null }
+  { etiqueta: "MySQL", texto: <>Complete a consulta para ler os recados da tabela <code>alunos</code></>, Conteudo: Recados },
+  { etiqueta: "PENSE", linha: true, texto: <>Quantas vidas um professor muda em três anos?</>, Conteudo: Pense },
+  { etiqueta: "Vercel", texto: <>Publique o projeto: clique em <code>Deploy</code></>, Conteudo: Publicar }
 ];

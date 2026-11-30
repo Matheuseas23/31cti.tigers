@@ -15,10 +15,10 @@ export function Foto({ src, alt, vazio = "foto", className = "", ...resto }) {
   return <img src={src} alt={alt} onError={() => setFalhou(true)} className={`object-cover ${className}`} {...resto} />;
 }
 
-export function Botao({ className = "", ...resto }) {
+export function Botao({ className = "", as = "button", ...resto }) {
   return (
     <button
-      type="button"
+      type={as}
       className={`min-h-12 rounded-full bg-white px-6 py-2 font-bold text-royal transition-[background-color,transform] hover:bg-[#dbe8fb] active:scale-95 ${className}`}
       {...resto}
     />

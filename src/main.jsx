@@ -85,7 +85,7 @@ function Barra({ feitos }) {
         <div role="progressbar" aria-label="Passos concluídos" aria-valuemin={0} aria-valuemax={TOTAL} aria-valuenow={feitos} className="h-3.5 flex-1 overflow-hidden rounded-full bg-white/20">
           <motion.span className="block h-full origin-left bg-linear-to-r from-white to-ouro" initial={false} animate={{ scaleX: feitos / TOTAL }} transition={mola} />
         </div>
-        <motion.span key={feitos} className="relative font-mono" initial={{ scale: 1.6 }} animate={{ scale: 1 }} transition={mola}>{feitos}/{TOTAL}</motion.span>
+        <motion.span key={feitos} role="status" className="relative font-mono" initial={{ scale: 1.6 }} animate={{ scale: 1 }} transition={mola}>{feitos}/{TOTAL}</motion.span>
       </div>
     </div>
   );
@@ -111,38 +111,36 @@ function Caixa({ feito, atual }) {
   );
 }
 
+// O passo atual fica aberto com a tarefa. Terminou: marca sozinho e mostra a surpresa.
 function Passo({ passo, i, feitos, marcar }) {
-  const feito = i < feitos, atual = i === feitos;
-  const [aberto, setAberto] = useState(feito);
+  const feito = i < feitos, atual = i === feitos, ultimo = i === TOTAL - 1;
+  const [aberto, setAberto] = useState(true);
   const { Conteudo } = passo;
-  function clicar() {
-    if (atual) { marcar(i + 1); setAberto(true); }
-    else if (Conteudo) setAberto(v => !v);
-    else marcar(TOTAL);
-  }
+  const mostrar = atual || (feito && aberto);
+  const Cabeca = feito ? "button" : "div";
   return (
-    <motion.li
+    <motion.li aria-current={atual ? "step" : undefined}
       initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.05 }} transition={{ ...mola, delay: feitos ? 0 : i * 0.07 }}
     >
-      <button type="button" disabled={i > feitos} onClick={clicar} aria-expanded={Conteudo ? feito && aberto : undefined}
-        className="vidro flex w-full items-center gap-4 px-5 py-4 text-left transition-[background-color] disabled:text-white/75">
+      <Cabeca {...(feito ? { type: "button", onClick: () => setAberto(v => !v), "aria-expanded": aberto } : {})}
+        className={`vidro flex w-full items-center gap-4 px-5 py-4 text-left transition-[background-color] ${feito || atual ? "" : "text-white/75"}`}>
         <Caixa feito={feito} atual={atual} />
         <span className="min-w-0">
           <span className={`mr-1.5 inline-block rounded border-2 border-white px-2 text-[.8em] font-bold ${passo.linha ? "text-white" : "bg-white text-royal"}`}>{passo.etiqueta}</span>
           {passo.texto}
         </span>
-      </button>
+        <span className="sr-only">{feito ? "Concluído" : atual ? "Passo atual" : "Bloqueado"}</span>
+      </Cabeca>
       <AnimatePresence initial={false}>
-        {feito && aberto && Conteudo && (
+        {mostrar && (
           <motion.div className="overflow-hidden" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}>
-            <div className="px-1 pt-4 pb-6 sm:px-3"><Conteudo /></div>
+            <div className="px-1 pt-4 pb-6 sm:px-3"><Conteudo feito={feito && !ultimo} concluir={() => marcar(i + 1)} /></div>
           </motion.div>
         )}
       </AnimatePresence>
     </motion.li>
   );
 }
-
 function App() {
   const [feitos, setFeitos] = useState(inicial);
   const [final, setFinal] = useState(inicial === TOTAL);
@@ -160,7 +158,7 @@ function App() {
       <Barra feitos={feitos} />
       <main className="mx-auto w-[min(900px,100%-2rem)] pt-8 pb-24 md:pt-14">
         <motion.h1 className="font-titulo text-[clamp(2.6rem,8vw,4.8rem)] leading-none uppercase" initial={{ opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }} transition={{ ...mola, delay: 0.25 }}>Atividade final</motion.h1>
-        <p className="mt-3 max-w-[36em]">31CTI Tigers. Desta vez, quem passa a atividade é a turma. Marque cada passo, na ordem, para concluir.</p>
+        <p className="mt-3 max-w-[36em]">31CTI Tigers. Desta vez, quem passa a atividade é a turma. Faça cada passo, na ordem. Quando terminar, ele é marcado sozinho.</p>
         <ol className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4">
           {PASSOS.map((p, i) => <Passo key={i} passo={p} i={i} feitos={feitos} marcar={marcar} />)}
         </ol>
