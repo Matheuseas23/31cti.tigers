@@ -1,4 +1,4 @@
-// Intro: o tigre da logo é desenhado, o C aparece, TIGERS é escrito ao lado e a pata do tigre rasga a palavra.
+// Intro: a logo é desenhada (tigre e C juntos), TIGERS é escrito ao lado e a pata do tigre rasga a palavra.
 // Qualquer clique, tecla ou rolagem pula. Para tirar: INTRO = false. Para testar um instante: ?intro=4.7 (segundos)
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
@@ -7,15 +7,14 @@ import { FIM, IMAGENS, montaAbertura } from "./abertura.js";
 
 const INTRO = true;
 const ABERTURA = true; // o tigre que morde TIGERS, antes da intro (abertura.js). Para testar um instante dela: ?abertura=3.2
-const RUGIDO = false; // true = o tigre da logo ruge antes de o C aparecer
+const RUGIDO = false; // true = o tigre é desenhado no centro, ruge e só depois o C aparece
 const busca = new URLSearchParams(location.search);
 const congelado = busca.has("intro") ? Number(busca.get("intro")) : null;
 const congelaAb = busca.has("abertura") ? Number(busca.get("abertura")) : null;
 export const TEM_INTRO = INTRO && !busca.has("ensaio");
 
 // Tempos (segundos)
-const S = RUGIDO ? 0 : 1.75; // sem rugido, tudo depois da logo vem antes
-const T = { logo: 0.2, cheia: 1.45, rugido: 2.15, c: 3.85 - S, palavra: 5.45 - S, pata: 7.1 - S, golpe: 8.3 - S, fim: 10.4 - S };
+const T = RUGIDO ? { logo: 0.2, cheia: 1.45, rugido: 2.15, c: 3.85, palavra: 5.45, pata: 7.1, golpe: 8.3, fim: 10.4 } : { logo: 0.2, cheia: 1.9, rugido: 99, c: 99, palavra: 1.6, pata: 3.35, golpe: 4.6, fim: 6.9 };
 const GOLPE = 0.25;
 
 // Onde fica o C dentro da logo (512x512), para ele aparecer depois do tigre
@@ -138,6 +137,8 @@ const carrega = src => new Promise((ok, erro) => { const i = new Image(); i.onlo
 function monta(tela, [logo, rugido, ...poses]) {
   const ctx = tela.getContext("2d", { alpha: false });
   const [tracos, tracosC] = [TRACOS.tigre, TRACOS.c].map(l => l.map(([tipo, comp, d]) => ({ tipo, comp, via: new Path2D(d) })));
+  // tigre e C misturados, para os dois serem desenhados ao mesmo tempo
+  const juntos = [tracos, tracosC].flatMap(l => l.map((s, i) => [i / l.length, s])).sort((a, b) => a[0] - b[0]).map(p => p[1]);
   let W, H, k, alto, parede, letra, celulas, corte, mascara, borrao, fonte, topo, base;
 
   function medir() {
@@ -217,20 +218,20 @@ function monta(tela, [logo, rugido, ...poses]) {
     const u = t - T.logo;
     if (u < 0) return;
     const cheia = suave((t - T.cheia) / 0.55), o = abreBoca(t), r1 = t - T.rugido;
-    const lado = suave((t - T.c - 1.05) / 0.75), lx = mix(0, LOGO.x, lado), lg = mix(1.6, 1, lado); // grande no centro e depois vai para o lado
+    const lado = RUGIDO ? suave((t - T.c - 1.05) / 0.75) : 1, lx = mix(0, LOGO.x, lado), lg = mix(1.6, 1, lado); // grande no centro e depois vai para o lado
     const folego = RUGIDO && r1 > 0 && r1 < 0.45 ? Math.sin((r1 / 0.45) * Math.PI) * 0.04 : 0, zoom = lg * (1 + o * 0.1 - folego);
     ctx.save();
     ctx.translate(lx + Math.sin(t * 71) * 2.6 * o, LOGO.y - folego * 420 + (9 + Math.cos(t * 83) * 2.2) * o); ctx.rotate(Math.sin(t * 9) * 0.02 * o);
     ctx.scale((LOGO.r / 256) * zoom, (LOGO.r / 256) * zoom); ctx.translate(-256, -256);
     if (cheia > 0) {
       ctx.globalAlpha = cheia; ctx.shadowColor = "rgb(0 6 20 / .6)"; ctx.shadowBlur = 34 * k; ctx.shadowOffsetY = 14 * k;
-      const pronto = t > T.c + 1.15;
+      const pronto = !RUGIDO || t > T.c + 1.15;
       ctx.drawImage(pronto ? logo : semC, 0, 0, 512, 512); ctx.shadowColor = "transparent";
       if (o > 0.004) { // o rugido: 12 quadros da própria logo (ver rugir.js nas ferramentas)
         const m = Math.round(Math.min(o, 1) * 11);
         ctx.drawImage(rugido, (m % 4) * 480, (m >> 2) * 594, 480, 594, 66, 30, 320, 396);
       }
-      if (t > T.c && !pronto) { // agora o C
+      if (!pronto && t > T.c) { // agora o C
         ctx.lineCap = ctx.lineJoin = "round"; const tinta = suave((t - T.c - 0.65) / 0.45);
         ctx.globalAlpha = 1 - tinta; risca(tracosC, t - T.c, 0.7);
         ctx.globalAlpha = tinta; ctx.save(); ctx.clip(viaC); ctx.drawImage(logo, 0, 0, 512, 512); ctx.restore();
@@ -240,7 +241,7 @@ function monta(tela, [logo, rugido, ...poses]) {
       ctx.globalAlpha = 1 - cheia; ctx.lineCap = ctx.lineJoin = "round";
       const aro = suave(u / 0.8);
       ctx.strokeStyle = "#dfe8f5"; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.arc(256, 256, 253, -1.9, -1.9 + aro * 6.2832); ctx.stroke();
-      if (u > 0.12) risca(tracos, u - 0.12, 1);
+      if (u > 0.12) RUGIDO ? risca(tracos, u - 0.12, 1) : risca(juntos, u - 0.12, 1.3);
     }
     ctx.restore();
     ctx.globalAlpha = 1;
