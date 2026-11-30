@@ -1,13 +1,13 @@
-// Abertura, antes da intro: TIGERS entra, o tigre sobe por baixo, morde, a palavra quebra,
-// ele solta fumaça pelo nariz, abaixa e some. Para tirar: ABERTURA = false no intro.jsx.
-// As imagens vêm das ferramentas tigre.js e palavra.js (pasta intro-tigers).
-export const FIM = 8.1;
-export const IMAGENS = ["palavra", "cabeca", "presas", "mandibula", "dentes", "lingua", "pescoco"].map(n => `abertura/${n}.webp`);
+// Abertura, antes da intro: TIGERS ocupa a tela, a cabeça do tigre da logo (em 3D) sobe atrás dela, morde, a palavra
+// quebra, ele solta fumaça pelo nariz e sai por baixo. Para tirar: ABERTURA = false no intro.jsx.
+// As imagens vêm das ferramentas mascote.js e palavra.js (pasta intro-tigers).
+export const FIM = 8.5;
+export const IMAGENS = ["palavra", "cabeca", "presas", "mandibula", "dentes", "lingua"].map(n => `abertura/${n}.webp`);
 
-const T = { letras: 0.25, sobe: 1.55, mordida: 2.95, quebra: 3.5, puxa: 4.55, solta: 5.0, desce: 6.35 };
-const PAL = { l: 1500, a: 420, esc: 0.8, y: 26 }; // a imagem da palavra e o tamanho no palco (1300 x 720)
+const T = { letras: 0.25, sobe: 1.55, mordida: 3.5, quebra: 4.05, puxa: 4.95, solta: 5.4, desce: 6.75 };
+const PAL = { l: 1500, a: 540, esc: 0.88, y: 110 }; // a imagem da palavra; o tamanho vem da tela (medir)
 const LETRAS = [[30, 258], [258, 419], [419, 686], [686, 923], [923, 1186], [1186, 1460]];
-const TIG = { esc: 2.2, cx: 237, cy: 337, x0: 52, y0: 28, l: 370, a: 440, ja: 84 }; // unidades da logo
+const TIG = { esc: 2.1, alto: 360, cx: 237, cy: 337, x0: 52, y0: 28, l: 370, a: 440, ja: 84 }; // unidades da logo
 
 const prende = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -20,32 +20,33 @@ const tela = (l, a) => Object.assign(document.createElement("canvas"), { width: 
 function tigreEm(t) {
   if (t < T.sobe || t > T.desce + 0.95) return null;
   const s = { y: 0, esc: 1, rot: 0, o: 0, frente: false };
-  const sobe = saida((t - T.sobe) / 0.95), bote = suave((t - T.mordida + 0.16) / 0.16);
-  s.y = mix(760, 30, sobe) - 30 * bote;
-  s.esc = mix(0.9, 1, bote);
+  const q = TIG.esc / 2.1, fora = (TIG.alto + 290 * TIG.esc) / q; // fora da tela, por baixo
+  const sobe = saida((t - T.sobe) / 0.95), arma = suave((t - T.mordida + 0.6) / 0.4), bote = suave((t - T.mordida + 0.16) / 0.16);
+  s.y = mix(fora, 150, sobe) - 135 * arma + 25 * bote; // sobe, encara, arma o bote e crava
+  s.esc = 1 - 0.02 * arma + 0.1 * bote; s.sac = 0;
   s.frente = t > T.mordida - 0.1;
-  s.o = 0.12 + 0.88 * suave((t - T.sobe - 0.75) / 0.5);
+  s.o = suave((t - T.mordida + 0.6) / 0.42);
   const m = t - T.mordida;
   if (m > 0) s.o = mix(1, 0.5, prende(m / 0.07));
   if (m > 0 && t < T.quebra) { // sacode a presa, como fera
     const f = suave(m / 0.1) * (1 - suave((t - T.quebra + 0.1) / 0.1));
-    s.rot = Math.sin(m * 27) * 0.055 * f; s.y += Math.cos(m * 33) * 7 * f;
+    s.rot = Math.sin(m * 27) * 0.055 * f; s.sac = Math.cos(m * 33) * 7 * f; s.y += s.sac;
   }
-  if (t > T.quebra) s.o = 0.5 * (1 - suave((t - T.quebra) / 0.16)) + 0.12 * Math.sin(prende((t - T.quebra - 0.35) / 0.4) * Math.PI);
-  const longe = suave((t - T.quebra - 0.1) / 0.85); s.esc *= 1 - 0.14 * longe; s.y += 150 * longe; // recua e mostra o rosto inteiro
+  if (t > T.quebra) s.o = 0.5 * (1 - suave((t - T.quebra) / 0.16)) + 0.08 * Math.sin(prende((t - T.quebra - 0.35) / 0.4) * Math.PI);
+  const longe = suave((t - T.quebra - 0.1) / 0.85); s.esc *= 1 - 0.155 * longe; s.y += 127 * longe; // a cabeça inteira, ocupando a tela
   const p = suave((t - T.puxa) / 0.42), e = suave((t - T.solta) / 0.22);
   s.y += -16 * p + 30 * e - 14 * suave((t - T.solta - 0.7) / 0.6);
   s.esc += 0.02 * p - 0.005 * e;
-  const d = prende((t - T.desce) / 0.95); s.y += 900 * d * d * (1.7 - 0.7 * d);
-  return s;
+  const d = prende((t - T.desce) / 0.95); s.y += fora * 1.1 * d * d * (1.7 - 0.7 * d);
+  s.y *= q; s.sac *= q; return s;
 }
 
 /* ---------- cacos: Voronoi com bordas irregulares ---------- */
 const FOCO = [PAL.l / 2, PAL.a * 0.5];
 function fazCacos() {
   const r = dado(77), pts = [];
-  for (let i = 0; i < 118; i++) { // mais cacos perto da mordida
-    const perto = i < 54; pts.push(perto ? [FOCO[0] + (r() + r() - 1) * 420, FOCO[1] + (r() - 0.5) * 360] : [20 + r() * (PAL.l - 40), 30 + r() * (PAL.a - 50)]);
+  for (let i = 0; i < 132; i++) { // mais cacos perto da mordida
+    const perto = i < 54; pts.push(perto ? [FOCO[0] + (r() + r() - 1) * 420, FOCO[1] + (r() - 0.5) * PAL.a * 0.8] : [20 + r() * (PAL.l - 40), 30 + r() * (PAL.a - 50)]);
   }
   const borda = (a, b) => { // a mesma fissura dos dois lados
     const ch = p => Math.round(p[0]) * 4001 + Math.round(p[1]), inv = ch(a) > ch(b), [p, q] = inv ? [b, a] : [a, b], rr = dado(Math.abs(ch(p) * 31 + ch(q)) | 0), c = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.min(7, Math.floor(c / 13)), o = [];
@@ -66,7 +67,7 @@ function fazCacos() {
 }
 const CACOS = fazCacos();
 
-export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, lingua, pescoco]) {
+export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, lingua]) {
   let k = 1, W, H, alto = 360, parede;
   const r = dado(21);
   const caminho = (c, l) => { c.beginPath(); l.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
@@ -101,7 +102,7 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
     return c;
   });
   const fumaca = [];
-  for (const m of [-1, 1]) for (let i = 0; i < 96; i++) { const q = i / 96, jato = 1 - q * 0.55; fumaca.push({ nasce: T.solta + 0.02 + q * 0.95, m, ang: 0.62 + (r() - 0.5) * 0.36, v: (900 + r() * 750) * jato, tam: 11 + r() * 8, cresce: 85 + r() * 110, vida: 1.1 + r() * 0.75, giro: (r() - 0.5) * 2.4, g0: r() * 6, img: tufos[i % 4], a: 0.7 + r() * 0.3 }); }
+  for (const m of [-1, 1]) for (let i = 0; i < 64; i++) { const q = i / 64, jato = 1 - q * 0.55; fumaca.push({ nasce: T.solta + 0.02 + q * 0.95, m, ang: 0.62 + (r() - 0.5) * 0.36, v: (900 + r() * 750) * jato, tam: 14 + r() * 9, cresce: 98 + r() * 110, vida: 1.1 + r() * 0.75, giro: (r() - 0.5) * 2.4, g0: r() * 6, img: tufos[i % 4], a: 0.7 + r() * 0.3 }); }
   // poeira e lascas da quebra
   const poeira = Array.from({ length: 54 }, (_, i) => { const x = (r() - 0.5) * 900 * (i < 26 ? 0.45 : 1), y = PAL.y + (r() - 0.5) * 190; return { nasce: (i < 12 ? T.mordida + 0.02 : T.quebra + Math.abs(x) / 2600) + r() * 0.06, x, y, vx: x * 0.9 + (r() - 0.5) * 240, vy: (r() - 0.6) * 190, tam: 30 + r() * 50, img: tufos[i % 4], g0: r() * 6 }; });
   const lascas = Array.from({ length: 150 }, (_, i) => { const cedo = i < 46, x = (r() - 0.5) * (cedo ? 250 : 1000), y = PAL.y + (r() - 0.5) * 190, an = Math.atan2(y - PAL.y, x) + (r() - 0.5), v = 140 + r() * 620; return { nasce: cedo ? T.mordida + r() * 0.1 + (i % 3) * 0.14 : T.quebra + Math.abs(x) / 2600, x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.6 - 180 * r(), tam: 1.6 + r() ** 3 * 11, g: r() * 6, vg: (r() - 0.5) * 24, vira: r() * 6, vv: (r() - 0.5) * 20, cor: ["#e9e7e2", "#c9c6c0", "#8f8d8b", "#b3afa8"][i % 4], forma: Array.from({ length: 5 }, (_, n) => { const w = (n / 5) * 6.283, d = 0.45 + r() * 0.75; return [Math.cos(w) * d, Math.sin(w) * d * 0.7]; }) }; });
@@ -109,11 +110,15 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
   // partes do tigre que passam na frente da palavra
   const px = cabeca.width / TIG.l;
   const recorta = (img, desenho) => { const c = tela(img.width, img.height), x = c.getContext("2d"); x.drawImage(img, 0, 0); x.globalCompositeOperation = "destination-in"; const m = tela(img.width, img.height), y = m.getContext("2d"); y.filter = `blur(${1 * px}px)`; y.setTransform(px, 0, 0, px, -TIG.x0 * px, -TIG.y0 * px); y.fillStyle = "#000"; desenho(y); x.drawImage(m, 0, 0); return c; };
-  const focinho = recorta(cabeca, c => { c.beginPath(); c.moveTo(174, 282); c.bezierCurveTo(172, 252, 196, 240, 206, 226); c.lineTo(268, 226); c.bezierCurveTo(278, 240, 302, 252, 300, 282); c.lineTo(290, 300); c.lineTo(184, 300); c.closePath(); c.fill(); });
-  const queixo = recorta(mandibula, c => { c.beginPath(); c.ellipse(237, 430, 60, 62, 0, 0, 7); c.fill(); });
+  const focinho = recorta(cabeca, c => { c.beginPath(); c.moveTo(160, 238); c.lineTo(204, 196); c.lineTo(270, 196); c.lineTo(314, 238); c.lineTo(312, 262); c.lineTo(298, 302); c.lineTo(176, 302); c.lineTo(162, 262); c.closePath(); c.fill(); });
+  const queixo = recorta(mandibula, c => { caminho(c, [[178, 366], [296, 366], [296, 391], [273, 393], [270, 424], [237, 436], [204, 424], [201, 393], [178, 391]]); c.fill(); });
 
+  // sombra pronta: calcular a cada quadro pesa
+  const sombra = tela(PAL.l / 2, PAL.a / 2 + 40), so = sombra.getContext("2d"); so.filter = "blur(9px)"; so.drawImage(palavra, 0, 14, PAL.l / 2, PAL.a / 2); so.filter = "none"; so.globalCompositeOperation = "source-in"; so.fillStyle = "rgb(0 5 18 / .7)"; so.fillRect(0, 0, sombra.width, sombra.height);
+  let palT = -1;
   const pal = tela(PAL.l, PAL.a), pl = pal.getContext("2d");
   function palavraEm(t) { // palavra com brilho e fissuras
+    const fase = t < 1.12 ? 0 : t < 1.72 ? t : t < T.mordida ? 2 : Math.min(t, T.mordida + 0.42); if (fase === palT) return; palT = fase; // só refaz quando muda
     pl.globalCompositeOperation = "source-over"; pl.clearRect(0, 0, PAL.l, PAL.a); pl.drawImage(palavra, 0, 0); pl.globalCompositeOperation = "source-atop";
     const b = (t - 1.12) / 0.6;
     if (b > 0 && b < 1) { const x = mix(-300, PAL.l + 300, suave(b)), g = pl.createLinearGradient(x - 130, 0, x + 130, 90); g.addColorStop(0, "rgb(255 255 255 / 0)"); g.addColorStop(0.5, "rgb(255 255 255 / .65)"); g.addColorStop(1, "rgb(255 255 255 / 0)"); pl.fillStyle = g; pl.fillRect(0, 0, PAL.l, PAL.a); }
@@ -124,6 +129,7 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
       for (const x of [FOCO[0] - 60, FOCO[0] + 60]) { const g = pl.createRadialGradient(x, FOCO[1] - 55, 4, x, FOCO[1] - 55, 80); g.addColorStop(0, "rgb(0 4 12 / .6)"); g.addColorStop(1, "rgb(0 4 12 / 0)"); pl.fillStyle = g; pl.fillRect(0, 0, PAL.l, PAL.a); }
     }
   }
+  const desvio = t => -100 * (1 - suave((t - T.sobe - 0.1) / 0.8)); // a palavra entra no meio e desce um pouco quando o tigre aparece
   function palavraViva(t, e) {
     if (t > T.quebra) return;
     const s = PAL.esc;
@@ -133,8 +139,8 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
         const q = prende(u), z = u < 1 ? mix(2.3, 1, q * q) : 1 + 0.05 * Math.exp(-(u - 1) * 7) * Math.cos((u - 1) * 16), n = u < 1 ? 4 : 1, mx = (a + b) / 2;
         for (let c = n - 1; c >= 0; c--) { // rastro de velocidade
           const zc = u < 1 ? mix(2.3, 1, Math.max(0, q - c * 0.05) ** 2) : z;
-          ctx.save(); ctx.globalAlpha = (u < 1 ? suave(q * 2) : 1) * (n === 1 ? 1 : c ? 0.22 : 0.8); ctx.translate((mx - PAL.l / 2) * s, PAL.y + (1 - Math.min(1, q)) * -60); ctx.scale(s * zc, s * zc);
-          if (n === 1) { ctx.shadowColor = "rgb(0 5 18 / .7)"; ctx.shadowBlur = 22 * k; ctx.shadowOffsetY = 14 * k; }
+          ctx.save(); ctx.globalAlpha = (u < 1 ? suave(q * 2) : 1) * (n === 1 ? 1 : c ? 0.22 : 0.8); ctx.translate((mx - PAL.l / 2) * s, PAL.y + desvio(t) + (1 - Math.min(1, q)) * -60); ctx.scale(s * zc, s * zc);
+          if (n === 1) ctx.drawImage(sombra, a / 2, 0, (b - a) / 2, sombra.height, a - mx, -PAL.a / 2, b - a, sombra.height * 2);
           ctx.drawImage(palavra, a, 0, b - a, PAL.a, a - mx, -PAL.a / 2, b - a, PAL.a); ctx.restore();
         }
       });
@@ -142,13 +148,13 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
     }
     palavraEm(t);
     const m = t - T.mordida, aperto = m > 0 ? Math.exp(-m * 12) * 0.05 : 0;
-    ctx.save(); ctx.translate(0, PAL.y + (m > 0 && e ? e.y * 0.8 + 3 : 0)); if (m > 0 && e) ctx.rotate(e.rot * 0.9);
-    ctx.scale(s * (1 + aperto), s * (1 - aperto)); ctx.shadowColor = "rgb(0 5 18 / .7)"; ctx.shadowBlur = 22 * k; ctx.shadowOffsetY = 14 * k;
+    ctx.save(); ctx.translate(0, PAL.y + desvio(t) + (m > 0 && e ? e.sac * 0.8 + 3 : 0)); if (m > 0 && e) ctx.rotate(e.rot * 0.9);
+    ctx.scale(s * (1 + aperto), s * (1 - aperto)); ctx.drawImage(sombra, -PAL.l / 2, -PAL.a / 2, PAL.l, sombra.height * 2);
     ctx.drawImage(pal, -PAL.l / 2, -PAL.a / 2); ctx.restore();
   }
   function riscos(t) { // riscos de luz da entrada
     const u = t - T.letras; if (u < 0 || u > 1.3) return;
-    for (let i = 0; i < 7; i++) { const d = u - i * 0.09; if (d < 0 || d > 0.6) continue; const x = mix(-900, 900, saida(d / 0.6)) * (i % 2 ? -1 : 1), y = PAL.y + [-176, 176, -192, 190, -168, 205, -206][i], l = 360 + i * 40, g = ctx.createLinearGradient(x - l, 0, x + l, 0), a = Math.sin(prende(d / 0.6) * Math.PI) * 0.75; g.addColorStop(0, "rgb(160 200 255 / 0)"); g.addColorStop(0.5, `rgb(255 255 255 / ${a})`); g.addColorStop(1, "rgb(160 200 255 / 0)"); ctx.fillStyle = g; ctx.fillRect(x - l, y, l * 2, 2.4 - (i % 3) * 0.6); }
+    for (let i = 0; i < 7; i++) { const d = u - i * 0.09; if (d < 0 || d > 0.6) continue; const x = mix(-900, 900, saida(d / 0.6)) * (i % 2 ? -1 : 1), y = PAL.y + desvio(t) + [-206, 206, -222, 220, -198, 235, -236][i], l = 360 + i * 40, g = ctx.createLinearGradient(x - l, 0, x + l, 0), a = Math.sin(prende(d / 0.6) * Math.PI) * 0.75; g.addColorStop(0, "rgb(160 200 255 / 0)"); g.addColorStop(0.5, `rgb(255 255 255 / ${a})`); g.addColorStop(1, "rgb(160 200 255 / 0)"); ctx.fillStyle = g; ctx.fillRect(x - l, y, l * 2, 2.4 - (i % 3) * 0.6); }
   }
 
   const naCabeca = (e, f) => { ctx.save(); ctx.translate(0, PAL.y + 14 + e.y); ctx.rotate(e.rot); ctx.scale(TIG.esc * e.esc, TIG.esc * e.esc); ctx.translate(-TIG.cx, -TIG.cy); f(); ctx.restore(); };
@@ -162,10 +168,9 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
   const escondeP = o => -46 * (1 - suave(o / 0.45)), escondeD = o => -subida(o) + 44 * (1 - suave(o / 0.45));
   function tigreTras(e) {
     naCabeca(e, () => {
-      ctx.drawImage(pescoco, 27, 220 - 44 * (1 - e.o) * 0.4, 420, 420);
-      const g = ctx.createRadialGradient(237, mix(285, 335, e.o), 2, 237, mix(285, 335, e.o), 66); g.addColorStop(0, "#000208"); g.addColorStop(1, "#061029"); ctx.fillStyle = g;
-      ctx.beginPath(); ctx.ellipse(237, mix(284, 334, e.o), 63, 22 + 58 * e.o, 0, 0, 7); ctx.fill();
-      poe(lingua, escondeD(e.o)); poe(dentes, escondeD(e.o)); const lado = suave((e.o - 0.06) / 0.3); // fechada, some a lateral da mandíbula
+      const g = ctx.createRadialGradient(237, mix(285, 335, e.o), 2, 237, mix(285, 335, e.o), 66); g.addColorStop(0, "#000a1c"); g.addColorStop(1, "#00142f"); ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(237, mix(284, 334, e.o), 72, 30 + 54 * e.o, 0, 0, 7); ctx.fill();
+      ctx.globalAlpha = suave((e.o - 0.1) / 0.2); poe(lingua, escondeD(e.o)); poe(dentes, escondeD(e.o)); ctx.globalAlpha = 1; const lado = suave((e.o - 0.06) / 0.3); // fechada, some a lateral da mandíbula
       if (lado > 0) { ctx.globalAlpha = lado; mand(mandibula, e.o); ctx.globalAlpha = 1; }
       mand(queixo, e.o); poe(presas, escondeP(e.o)); poe(cabeca);
     });
@@ -192,7 +197,7 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
     for (const f of fumaca) {
       const d = t - f.nasce; if (d < 0 || d > f.vida) continue;
       const o = tigreEm(f.nasce) || { y: 0, esc: 1 }, u = d / f.vida, q = (1 - Math.exp(-d * 2.9)) / 2.9;
-      const x = f.m * 15.5 * s * o.esc + f.m * Math.cos(f.ang) * f.v * q + f.m * 14 * d, y = PAL.y + 14 + o.y + (255 - TIG.cy) * s * o.esc + Math.sin(f.ang) * f.v * q - 46 * d * d, tam = f.tam + f.cresce * (1 - Math.exp(-d * 2.2));
+      const x = f.m * 27 * s * o.esc + f.m * Math.cos(f.ang) * f.v * q + f.m * 14 * d, y = PAL.y + 14 + o.y + (237 - TIG.cy) * s * o.esc + Math.sin(f.ang) * f.v * q - 46 * d * d, tam = f.tam + f.cresce * (1 - Math.exp(-d * 2.2));
       ctx.save(); ctx.globalAlpha = prende(d / 0.06) * (1 - u) ** 1.8 * f.a; ctx.translate(x, y); ctx.rotate(f.g0 + f.giro * d); ctx.drawImage(f.img, -tam, -tam, tam * 2, tam * 2); ctx.restore();
     }
   }
@@ -203,21 +208,14 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
     if (t > T.sobe - 0.15 && t < T.sobe + 1) { const f = 2.4 * Math.sin(prende((t - T.sobe + 0.15) / 1.15) * Math.PI); x += Math.sin(t * 83) * f; y += Math.cos(t * 97) * f; }
     return [x, y];
   }
-  function escuro(t) { // de onde o tigre sai: sombra no chão da cena
-    const f = suave((t - T.sobe + 0.1) / 0.6) * (1 - suave((t - T.desce - 0.75) / 0.6)); if (f <= 0) return;
-    const g = ctx.createLinearGradient(0, 150, 0, 350); g.addColorStop(0, "rgb(0 8 24 / 0)"); g.addColorStop(0.75, "rgb(0 8 24 / .92)"); g.addColorStop(1, "rgb(0 8 24 / 1)");
-    ctx.globalAlpha = f; ctx.fillStyle = g; ctx.fillRect(-W / k, 150, (2 * W) / k, alto + 200); ctx.globalAlpha = 1;
-  }
-
   return {
-    medir(m) { ({ k, W, H, parede } = m); alto = H / k / 2; },
+    medir(m) { ({ k, W, H, parede } = m); alto = H / k / 2; TIG.alto = alto; TIG.esc = Math.min(alto / 144, W / k / 380); PAL.esc = Math.min(1.2, (W / k) * 0.985 / 1455); },
     quadro(t) {
       const [tx, ty] = tremor(t), e = tigreEm(t);
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(parede, 0, 0);
       ctx.setTransform(k, 0, 0, k, W / 2 + tx * k, H / 2 + ty * k);
       riscos(t);
       if (e) tigreTras(e);
-      escuro(t);
       palavraViva(t, e);
       if (e && e.frente && t < T.quebra) tigreFrente(e);
       cacosEm(t); particulas(t); fumacaEm(t, e);

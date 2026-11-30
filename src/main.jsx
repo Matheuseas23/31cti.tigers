@@ -70,8 +70,8 @@ function Topo() {
     <header className="relative overflow-hidden border-b-4 border-ceu bg-papel">
       <motion.div style={{ y, scale: escala }} className="will-change-transform">
         <motion.img
-          src="assets/arte-banner.jpg" width="1048" height="380" alt="Arte do Terceirão 2K26, Tigers"
-          className="mx-auto block h-auto w-full max-w-[1100px] [mask:linear-gradient(90deg,transparent,#000_4%_96%,transparent)]"
+          src="assets/arte-banner.webp" width="2560" height="854" alt="Arte do Terceirão 2K26, Tigers"
+          className="mx-auto block h-auto w-full max-w-[1280px] [mask:linear-gradient(90deg,transparent,#000_4%_96%,transparent)]"
           initial={{ opacity: 0, scale: 1.12 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
         />
       </motion.div>
