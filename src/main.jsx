@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { PASSOS } from "./passos.jsx";
 import { Final, ULTIMA } from "./final.jsx";
+import { Intro, TEM_INTRO } from "./intro.jsx";
 import { mola } from "./pecas.jsx";
 
 // baixa já as fontes que só aparecem depois
@@ -14,14 +15,15 @@ const TOTAL = PASSOS.length;
 const ensaio = new URLSearchParams(location.search).get("ensaio");
 const inicial = ensaio === "fim" ? TOTAL : Math.min(Number(ensaio) || 0, TOTAL);
 
-/* Fundo: a marca d'água TERCEIRÃO da arte, deslizando com a rolagem.
-   Nada aqui recebe clique nem muda a rolagem: só acompanha. */
+/* Fundo: a marca d'água TIGERS, deslizando com a rolagem.
+   Nada aqui recebe clique nem muda a rolagem: só acompanha.
+   Cada linha tem 20 palavras; andar 5% é andar uma palavra, por isso o ciclo não dá tranco. */
 function Fundo() {
   const parado = useReducedMotion();
   const { scrollY } = useScroll();
   const suave = useSpring(scrollY, { stiffness: 60, damping: 22 });
-  const ida = useTransform(suave, v => (parado ? 0 : -(v * 0.14) % 700));
-  const volta = useTransform(suave, v => (parado ? -350 : -700 + ((v * 0.14) % 700)));
+  const ida = useTransform(suave, v => (parado ? "0%" : `${-((v * 0.0025) % 5)}%`));
+  const volta = useTransform(suave, v => (parado ? "-2.5%" : `${-7.5 + ((v * 0.0025) % 5)}%`));
   // manchas de luz: andam com a rolagem
   const luz1 = useTransform(suave, v => (parado ? 0 : (1 - Math.cos(v / 900)) * 320));
   const luz2 = useTransform(luz1, v => -v);
@@ -34,7 +36,7 @@ function Fundo() {
         {[ida, volta].map((x, camada) => (
           <motion.div key={camada} style={{ x, top: camada * 108 }} className="absolute left-0 will-change-transform">
             {Array.from({ length: 6 }, (_, i) => (
-              <p key={i} className="mb-30 font-titulo text-8xl leading-none whitespace-nowrap text-white/[.07] uppercase select-none">{"Terceirão ".repeat(10)}</p>
+              <p key={i} className="mb-30 font-titulo text-8xl leading-none whitespace-pre text-white/[.07] uppercase select-none">{"Tigers ".repeat(20)}</p>
             ))}
           </motion.div>
         ))}
@@ -192,4 +194,15 @@ if (MEDIR_FLUIDEZ) {
   }, { passive: true });
 }
 
-createRoot(document.getElementById("app")).render(<App />);
+// O site só é montado quando a intro acaba: assim a animação de entrada aparece e o PC não divide o esforço
+function Raiz() {
+  const [intro, setIntro] = useState(TEM_INTRO);
+  return (
+    <>
+      {!intro && <App />}
+      <AnimatePresence>{intro && <Intro acabar={() => setIntro(false)} />}</AnimatePresence>
+    </>
+  );
+}
+
+createRoot(document.getElementById("app")).render(<Raiz />);
