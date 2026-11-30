@@ -1,13 +1,13 @@
 // Abertura, antes da intro: TIGERS ocupa a tela, a cabeça do tigre da logo (em 3D) sobe atrás dela, morde, a palavra
 // quebra, ele solta fumaça pelo nariz e sai por baixo. Para tirar: ABERTURA = false no intro.jsx.
 // As imagens vêm das ferramentas mascote.js e palavra.js (pasta intro-tigers).
-export const FIM = 8.5;
-export const IMAGENS = ["palavra", "cabeca", "presas", "mandibula", "dentes", "lingua"].map(n => `abertura/${n}.webp`);
+export const FIM = 7.9;
+export const IMAGENS = ["palavra", "presas", "mandibula", "dentes", "lingua", "cara0", "cara1", "cara2", "cara3", "cara4", "cara5", "cara6"].map(n => `abertura/${n}.webp`);
 
-const T = { letras: 0.25, sobe: 1.55, mordida: 3.5, quebra: 4.05, puxa: 4.95, solta: 5.4, desce: 6.75 };
+const T = { letras: 0.25, sobe: 1.55, mordida: 3.5, quebra: 4.05, puxa: 4.85, solta: 5.15, sopro2: 5.6, desce: 6.2 };
 const PAL = { l: 1500, a: 540, esc: 0.88, y: 110 }; // a imagem da palavra; o tamanho vem da tela (medir)
 const LETRAS = [[30, 258], [258, 419], [419, 686], [686, 923], [923, 1186], [1186, 1460]];
-const TIG = { esc: 2.1, alto: 360, cx: 237, cy: 337, x0: 52, y0: 28, l: 370, a: 440, ja: 84 }; // unidades da logo
+const TIG = { esc: 2.1, alto: 360, cx: 237, cy: 337, x0: 52, y0: 28, l: 370, a: 440, ja: 84, ac: 332 }; // unidades da logo
 
 const prende = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -16,14 +16,29 @@ const saida = t => 1 - (1 - prende(t)) ** 3;
 function dado(sem) { return () => { sem = (sem + 0x6d2b79f5) | 0; let t = Math.imul(sem ^ (sem >>> 15), 1 | sem); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const tela = (l, a) => Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.ceil(l)), height: Math.max(1, Math.ceil(a)) });
 
-/* ---------- tigre: posição, boca e fôlego ---------- */
+/* ---------- tigre: expressão, posição, boca e fôlego ---------- */
+// caras: 0 calmo, 1 encara, 2 bravo, 3 rugindo; 4, 5 e 6 bufando cada vez mais forte
+const RUGE = [0, 1, 2, 3], BUFA = [2, 4, 5, 6];
+const bufada = d => (d < 0 ? 0 : d < 0.07 ? d / 0.07 : Math.exp(-(d - 0.07) * 5.5)); // sopro seco: estoura e solta
+function caraEm(t) {
+  const anda = (l, v) => { v = prende(v) * (l.length - 1); const i = Math.min(l.length - 2, Math.floor(v)); return { a: l[i], b: l[i + 1], m: v - i, raiva: 0 }; };
+  if (t >= T.puxa) {
+    const s = Math.max(0.25 * suave((t - T.puxa) / 0.25), bufada(t - T.solta), bufada(t - T.sopro2) * 0.95);
+    return { ...anda(BUFA, s), raiva: 0.72 };
+  }
+  let r = 0.08 + 0.52 * suave((t - T.sobe - 0.75) / 0.16); // chega e fecha a cara
+  r = mix(r, 1, suave((t - T.mordida + 0.6) / 0.3)); // ruge
+  if (t > T.mordida && t < T.quebra) r = 0.86 + 0.14 * Math.sin((t - T.mordida) * 27); // força a mordida
+  if (t > T.quebra) r = mix(1, 2 / 3, suave((t - T.quebra - 0.25) / 0.3));
+  return { ...anda(RUGE, r), raiva: r };
+}
 function tigreEm(t) {
   if (t < T.sobe || t > T.desce + 0.95) return null;
   const s = { y: 0, esc: 1, rot: 0, o: 0, frente: false };
   const q = TIG.esc / 2.1, fora = (TIG.alto + 290 * TIG.esc) / q; // fora da tela, por baixo
   const sobe = saida((t - T.sobe) / 0.95), arma = suave((t - T.mordida + 0.6) / 0.4), bote = suave((t - T.mordida + 0.16) / 0.16);
   s.y = mix(fora, 150, sobe) - 135 * arma + 25 * bote; // sobe, encara, arma o bote e crava
-  s.esc = 1 - 0.02 * arma + 0.1 * bote; s.sac = 0;
+  s.esc = 1 - 0.02 * arma + 0.1 * bote; s.sac = 0; s.cara = caraEm(t); s.sx = s.sy = 1;
   s.frente = t > T.mordida - 0.1;
   s.o = suave((t - T.mordida + 0.6) / 0.42);
   const m = t - T.mordida;
@@ -34,9 +49,10 @@ function tigreEm(t) {
   }
   if (t > T.quebra) s.o = 0.5 * (1 - suave((t - T.quebra) / 0.16)) + 0.08 * Math.sin(prende((t - T.quebra - 0.35) / 0.4) * Math.PI);
   const longe = suave((t - T.quebra - 0.1) / 0.85); s.esc *= 1 - 0.155 * longe; s.y += 127 * longe; // a cabeça inteira, ocupando a tela
-  const p = suave((t - T.puxa) / 0.42), e = suave((t - T.solta) / 0.22);
-  s.y += -16 * p + 30 * e - 14 * suave((t - T.solta - 0.7) / 0.6);
-  s.esc += 0.02 * p - 0.005 * e;
+  // estica e amassa, como mascote: chega quicando, enche o peito e dá dois coices de ar
+  const c = t - T.sobe - 0.5; if (c > 0 && c < 1.2) { const f = Math.exp(-c * 5) * Math.sin(c * 15) * 0.035; s.sy += f; s.sx -= f; }
+  const p = suave((t - T.puxa) / 0.2) * (1 - suave((t - T.solta) / 0.06)), b = bufada(t - T.solta) + bufada(t - T.sopro2) * 0.85;
+  s.y += -20 * p + 26 * b; s.sy += 0.03 * p - 0.045 * b; s.sx += -0.018 * p + 0.04 * b;
   const d = prende((t - T.desce) / 0.95); s.y += fora * 1.1 * d * d * (1.7 - 0.7 * d);
   s.y *= q; s.sac *= q; return s;
 }
@@ -67,7 +83,7 @@ function fazCacos() {
 }
 const CACOS = fazCacos();
 
-export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, lingua]) {
+export function montaAbertura(ctx, [palavra, presas, mandibula, dentes, lingua, ...caras]) {
   let k = 1, W, H, alto = 360, parede;
   const r = dado(21);
   const caminho = (c, l) => { c.beginPath(); l.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
@@ -97,20 +113,21 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
   // fumaça: 4 tufos feitos de bolhas macias
   const tufos = [0, 1, 2, 3].map(n => {
     const c = tela(160, 160), x = c.getContext("2d"), rr = dado(300 + n);
-    for (let i = 0; i < 70; i++) { const an = rr() * 6.283, d = rr() ** 0.7 * 50, px = 80 + Math.cos(an) * d, py = 80 + Math.sin(an) * d, t = 8 + rr() * 22 * (1 - d / 75), v = 165 + (80 - py + 60) * 0.35 + rr() * 45, g = x.createRadialGradient(px, py, 0, px, py, t); g.addColorStop(0, `rgb(${v} ${v} ${Math.min(255, v + 8)} / .26)`); g.addColorStop(0.6, `rgb(${v} ${v} ${Math.min(255, v + 8)} / .11)`); g.addColorStop(1, `rgb(${v} ${v} ${v} / 0)`); x.fillStyle = g; x.fillRect(px - t, py - t, t * 2, t * 2); }
+    for (let i = 0; i < 70; i++) { const an = rr() * 6.283, d = rr() ** 0.7 * 50, px = 80 + Math.cos(an) * d, py = 80 + Math.sin(an) * d, t = 8 + rr() * 22 * (1 - d / 75), v = 195 + (80 - py + 60) * 0.3 + rr() * 45, g = x.createRadialGradient(px, py, 0, px, py, t); g.addColorStop(0, `rgb(${v} ${v} ${Math.min(255, v + 8)} / .26)`); g.addColorStop(0.6, `rgb(${v} ${v} ${Math.min(255, v + 8)} / .11)`); g.addColorStop(1, `rgb(${v} ${v} ${v} / 0)`); x.fillStyle = g; x.fillRect(px - t, py - t, t * 2, t * 2); }
     x.globalCompositeOperation = "destination-in"; const g = x.createRadialGradient(80, 80, 20, 80, 80, 78); g.addColorStop(0, "#000"); g.addColorStop(1, "transparent"); x.fillStyle = g; x.fillRect(0, 0, 160, 160);
     return c;
   });
   const fumaca = [];
-  for (const m of [-1, 1]) for (let i = 0; i < 64; i++) { const q = i / 64, jato = 1 - q * 0.55; fumaca.push({ nasce: T.solta + 0.02 + q * 0.95, m, ang: 0.62 + (r() - 0.5) * 0.36, v: (900 + r() * 750) * jato, tam: 14 + r() * 9, cresce: 98 + r() * 110, vida: 1.1 + r() * 0.75, giro: (r() - 0.5) * 2.4, g0: r() * 6, img: tufos[i % 4], a: 0.7 + r() * 0.3 }); }
+  // dois jatos secos: sai tudo em 0,16 s, para de repente e some rápido
+  for (const [ini, forca] of [[T.solta, 1], [T.sopro2, 0.85]]) for (const m of [-1, 1]) for (let i = 0; i < 40; i++) { const q = i / 40; fumaca.push({ nasce: ini + 0.03 + q * 0.16, m, ang: 0.6 + (r() - 0.5) * 0.5, v: (900 + r() * 2500) * forca * (1 - q * 0.35), tam: 12 + r() * 10, cresce: (46 + r() * 66) * forca, vida: 0.36 + r() * 0.3, giro: (r() - 0.5) * 5, g0: r() * 6, img: tufos[i % 4], a: 1 }); }
   // poeira e lascas da quebra
   const poeira = Array.from({ length: 54 }, (_, i) => { const x = (r() - 0.5) * 900 * (i < 26 ? 0.45 : 1), y = PAL.y + (r() - 0.5) * 190; return { nasce: (i < 12 ? T.mordida + 0.02 : T.quebra + Math.abs(x) / 2600) + r() * 0.06, x, y, vx: x * 0.9 + (r() - 0.5) * 240, vy: (r() - 0.6) * 190, tam: 30 + r() * 50, img: tufos[i % 4], g0: r() * 6 }; });
   const lascas = Array.from({ length: 150 }, (_, i) => { const cedo = i < 46, x = (r() - 0.5) * (cedo ? 250 : 1000), y = PAL.y + (r() - 0.5) * 190, an = Math.atan2(y - PAL.y, x) + (r() - 0.5), v = 140 + r() * 620; return { nasce: cedo ? T.mordida + r() * 0.1 + (i % 3) * 0.14 : T.quebra + Math.abs(x) / 2600, x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.6 - 180 * r(), tam: 1.6 + r() ** 3 * 11, g: r() * 6, vg: (r() - 0.5) * 24, vira: r() * 6, vv: (r() - 0.5) * 20, cor: ["#e9e7e2", "#c9c6c0", "#8f8d8b", "#b3afa8"][i % 4], forma: Array.from({ length: 5 }, (_, n) => { const w = (n / 5) * 6.283, d = 0.45 + r() * 0.75; return [Math.cos(w) * d, Math.sin(w) * d * 0.7]; }) }; });
 
   // partes do tigre que passam na frente da palavra
-  const px = cabeca.width / TIG.l;
+  const px = caras[0].width / TIG.l;
   const recorta = (img, desenho) => { const c = tela(img.width, img.height), x = c.getContext("2d"); x.drawImage(img, 0, 0); x.globalCompositeOperation = "destination-in"; const m = tela(img.width, img.height), y = m.getContext("2d"); y.filter = `blur(${1 * px}px)`; y.setTransform(px, 0, 0, px, -TIG.x0 * px, -TIG.y0 * px); y.fillStyle = "#000"; desenho(y); x.drawImage(m, 0, 0); return c; };
-  const focinho = recorta(cabeca, c => { c.beginPath(); c.moveTo(160, 238); c.lineTo(204, 196); c.lineTo(270, 196); c.lineTo(314, 238); c.lineTo(312, 262); c.lineTo(298, 302); c.lineTo(176, 302); c.lineTo(162, 262); c.closePath(); c.fill(); });
+  const [focinho2, focinho3] = [caras[2], caras[3]].map(img => recorta(img, c => { c.beginPath(); c.moveTo(160, 238); c.lineTo(204, 196); c.lineTo(270, 196); c.lineTo(314, 238); c.lineTo(312, 262); c.lineTo(298, 302); c.lineTo(176, 302); c.lineTo(162, 262); c.closePath(); c.fill(); }));
   const queixo = recorta(mandibula, c => { caminho(c, [[178, 366], [296, 366], [296, 391], [273, 393], [270, 424], [237, 436], [204, 424], [201, 393], [178, 391]]); c.fill(); });
 
   // sombra pronta: calcular a cada quadro pesa
@@ -157,13 +174,15 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
     for (let i = 0; i < 7; i++) { const d = u - i * 0.09; if (d < 0 || d > 0.6) continue; const x = mix(-900, 900, saida(d / 0.6)) * (i % 2 ? -1 : 1), y = PAL.y + desvio(t) + [-206, 206, -222, 220, -198, 235, -236][i], l = 360 + i * 40, g = ctx.createLinearGradient(x - l, 0, x + l, 0), a = Math.sin(prende(d / 0.6) * Math.PI) * 0.75; g.addColorStop(0, "rgb(160 200 255 / 0)"); g.addColorStop(0.5, `rgb(255 255 255 / ${a})`); g.addColorStop(1, "rgb(160 200 255 / 0)"); ctx.fillStyle = g; ctx.fillRect(x - l, y, l * 2, 2.4 - (i % 3) * 0.6); }
   }
 
-  const naCabeca = (e, f) => { ctx.save(); ctx.translate(0, PAL.y + 14 + e.y); ctx.rotate(e.rot); ctx.scale(TIG.esc * e.esc, TIG.esc * e.esc); ctx.translate(-TIG.cx, -TIG.cy); f(); ctx.restore(); };
+  const naCabeca = (e, f) => { ctx.save(); ctx.translate(0, PAL.y + 14 + e.y); ctx.rotate(e.rot); ctx.scale(TIG.esc * e.esc * e.sx, TIG.esc * e.esc * e.sy); ctx.translate(-TIG.cx, -TIG.cy); f(); ctx.restore(); };
   const subida = o => TIG.ja * (1 - o) + 27 * (1 - suave(o / 0.5)); // fechada, o queixo encosta no focinho
   // a mandíbula foi feita aberta: fechar = comprimir a lateral e subir o queixo inteiro
   function mand(img, o) {
     const a0 = 262, a1 = 300 + TIG.ja, sobe = subida(o), pxm = img.width / TIG.l, faixa = (y0, y1, d0, d1) => ctx.drawImage(img, 0, (y0 - TIG.y0) * pxm, img.width, (y1 - y0) * pxm, TIG.x0, d0, TIG.l, d1 - d0);
     faixa(TIG.y0, a0, TIG.y0, a0 + 0.4); faixa(a0, a1, a0, a1 - sobe + 0.4); faixa(a1, TIG.y0 + TIG.a, a1 - sobe, TIG.y0 + TIG.a - sobe);
   }
+  const poeCara = img => ctx.drawImage(img, TIG.x0, TIG.y0, TIG.l, TIG.ac);
+  const gengiva = e => -18 * (0.15 + 0.75 * e.cara.raiva - 0.55); // as presas acompanham o beiço
   const poe = (img, dy = 0) => ctx.drawImage(img, TIG.x0, TIG.y0 + dy, TIG.l, TIG.a);
   const escondeP = o => -46 * (1 - suave(o / 0.45)), escondeD = o => -subida(o) + 44 * (1 - suave(o / 0.45));
   function tigreTras(e) {
@@ -172,10 +191,11 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
       ctx.beginPath(); ctx.ellipse(237, mix(284, 334, e.o), 72, 30 + 54 * e.o, 0, 0, 7); ctx.fill();
       ctx.globalAlpha = suave((e.o - 0.1) / 0.2); poe(lingua, escondeD(e.o)); poe(dentes, escondeD(e.o)); ctx.globalAlpha = 1; const lado = suave((e.o - 0.06) / 0.3); // fechada, some a lateral da mandíbula
       if (lado > 0) { ctx.globalAlpha = lado; mand(mandibula, e.o); ctx.globalAlpha = 1; }
-      mand(queixo, e.o); poe(presas, escondeP(e.o)); poe(cabeca);
+      mand(queixo, e.o); poe(presas, escondeP(e.o) + gengiva(e));
+      const { a, b, m } = e.cara; if (m < 0.98) poeCara(caras[a]); if (m > 0.02) { ctx.globalAlpha = m; poeCara(caras[b]); ctx.globalAlpha = 1; }
     });
   }
-  function tigreFrente(e) { naCabeca(e, () => { poe(dentes, escondeD(e.o)); mand(queixo, e.o); poe(presas, escondeP(e.o)); poe(focinho); }); }
+  function tigreFrente(e) { naCabeca(e, () => { poe(dentes, escondeD(e.o)); mand(queixo, e.o); poe(presas, escondeP(e.o) + gengiva(e)); const { a, m } = e.cara, f = a < 2 ? 0 : m; if (f < 0.98) poeCara(focinho2); if (f > 0.02) { ctx.globalAlpha = f; poeCara(focinho3); ctx.globalAlpha = 1; } }); }
 
   function cacosEm(t) {
     if (t < T.quebra) return;
@@ -188,7 +208,7 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
     }
   }
   function particulas(t) {
-    for (const p of poeira) { const d = t - p.nasce; if (d < 0 || d > 1.7) continue; const f = (1 - Math.exp(-d * 2.6)) / 2.6, s = p.tam * (1 + d * 2.2); ctx.save(); ctx.globalAlpha = prende(d / 0.07) * (1 - d / 1.7) ** 1.4 * 0.7; ctx.translate(p.x + p.vx * f, p.y + p.vy * f - 12 * d); ctx.rotate(p.g0 + d * 0.5); ctx.drawImage(p.img, -s, -s, s * 2, s * 2); ctx.restore(); }
+    for (const p of poeira) { const d = t - p.nasce; if (d < 0 || d > 1.05) continue; const f = (1 - Math.exp(-d * 2.6)) / 2.6, s = p.tam * (1 + d * 2.2); ctx.save(); ctx.globalAlpha = prende(d / 0.07) * (1 - d / 1.05) ** 1.4 * 0.7; ctx.translate(p.x + p.vx * f, p.y + p.vy * f - 12 * d); ctx.rotate(p.g0 + d * 0.5); ctx.drawImage(p.img, -s, -s, s * 2, s * 2); ctx.restore(); }
     for (const l of lascas) { const d = t - l.nasce; if (d < 0 || d > 2) continue; const y = l.y + l.vy * d + 800 * d * d; if (y > alto + 30) continue; ctx.save(); ctx.translate(l.x + l.vx * d, y); ctx.rotate(l.g + l.vg * d); ctx.scale(l.tam, l.tam * Math.cos(l.vira + l.vv * d)); caminho(ctx, l.forma); ctx.fillStyle = l.cor; ctx.fill(); ctx.restore(); }
   }
   function fumacaEm(t, e) {
@@ -196,9 +216,9 @@ export function montaAbertura(ctx, [palavra, cabeca, presas, mandibula, dentes, 
     const s = TIG.esc;
     for (const f of fumaca) {
       const d = t - f.nasce; if (d < 0 || d > f.vida) continue;
-      const o = tigreEm(f.nasce) || { y: 0, esc: 1 }, u = d / f.vida, q = (1 - Math.exp(-d * 2.9)) / 2.9;
-      const x = f.m * 27 * s * o.esc + f.m * Math.cos(f.ang) * f.v * q + f.m * 14 * d, y = PAL.y + 14 + o.y + (237 - TIG.cy) * s * o.esc + Math.sin(f.ang) * f.v * q - 46 * d * d, tam = f.tam + f.cresce * (1 - Math.exp(-d * 2.2));
-      ctx.save(); ctx.globalAlpha = prende(d / 0.06) * (1 - u) ** 1.8 * f.a; ctx.translate(x, y); ctx.rotate(f.g0 + f.giro * d); ctx.drawImage(f.img, -tam, -tam, tam * 2, tam * 2); ctx.restore();
+      const o = tigreEm(f.nasce) || { y: 0, esc: 1 }, u = d / f.vida, q = (1 - Math.exp(-d * 6.5)) / 6.5;
+      const x = f.m * 21 * s * o.esc + f.m * Math.cos(f.ang) * f.v * q + f.m * 14 * d, y = PAL.y + 14 + o.y + (237 - TIG.cy) * s * o.esc + Math.sin(f.ang) * f.v * q - 46 * d * d, tam = f.tam + f.cresce * (1 - Math.exp(-d * 8));
+      ctx.save(); ctx.globalAlpha = prende(d / 0.02) * (1 - u ** 1.6) * f.a; ctx.translate(x, y); ctx.rotate(f.g0 + f.giro * d); ctx.drawImage(f.img, -tam, -tam, tam * 2, tam * 2); ctx.restore();
     }
   }
   function tremor(t) {
