@@ -21,10 +21,10 @@ const AREA_C = [
 // 0 = boca fechada, 1 = rugido
 function abreBoca(t) {
   const d = t - T.rugido;
-  if (d < 0.22 || d > 1.75) return 0;
-  if (d < 0.5) return saida((d - 0.22) / 0.28);
-  if (d < 1.3) return 0.95 + Math.sin(d * 47) * 0.035 + Math.sin(d * 31) * 0.015;
-  return (1 - suave((d - 1.3) / 0.45)) * 0.95;
+  if (d < 0.22 || d > 1.8) return 0;
+  if (d < 0.6) { const u = (d - 0.22) / 0.38; return suave(u) * (0.35 + 0.65 * u) ; } // abre devagar e estoura
+  if (d < 1.35) return 0.95 + Math.sin(d * 47) * 0.035 + Math.sin(d * 31) * 0.015;
+  return (1 - suave((d - 1.35) / 0.45)) * 0.95;
 }
 
 // Medidas do palco (o centro da tela é 0,0)
@@ -179,8 +179,6 @@ function monta(tela, [logo, rugido, ...poses]) {
   const po = novaTela(64, 64), pc = po.getContext("2d"), pg = pc.createRadialGradient(32, 32, 0, 32, 32, 32);
   pg.addColorStop(0, "rgb(205 215 232 / .5)"); pg.addColorStop(1, "rgb(205 215 232 / 0)"); pc.fillStyle = pg; pc.fillRect(0, 0, 64, 64);
 
-  const rb = dado(5), bafo = Array.from({ length: 16 }, () => ({ quando: 0.4 + rb() * 0.75, tam: 22 + rb() * 26, vx: (rb() - 0.5) * 320, vy: 20 + rb() * 190 }));
-
   // lascas e poeira que saem dos rasgos
   const r = dado(91), lascas = [];
   RASGOS.forEach((pts, j) => {
@@ -215,9 +213,9 @@ function monta(tela, [logo, rugido, ...poses]) {
     if (u < 0) return;
     const cheia = suave((t - T.cheia) / 0.55), o = abreBoca(t), r1 = t - T.rugido;
     const lado = suave((t - T.c - 1.05) / 0.75), lx = mix(0, LOGO.x, lado), lg = mix(1.6, 1, lado); // ruge grande no centro e depois vai para o lado
-    const folego = r1 > 0 && r1 < 0.32 ? Math.sin((r1 / 0.32) * Math.PI) * 0.035 : 0, zoom = lg * (1 + o * 0.1 - folego);
+    const folego = r1 > 0 && r1 < 0.45 ? Math.sin((r1 / 0.45) * Math.PI) * 0.04 : 0, zoom = lg * (1 + o * 0.1 - folego);
     ctx.save();
-    ctx.translate(lx + Math.sin(t * 71) * 2.6 * o, LOGO.y + Math.cos(t * 83) * 2.2 * o); ctx.rotate(Math.sin(t * 9) * 0.02 * o);
+    ctx.translate(lx + Math.sin(t * 71) * 2.6 * o, LOGO.y - folego * 420 + (9 + Math.cos(t * 83) * 2.2) * o); ctx.rotate(Math.sin(t * 9) * 0.02 * o);
     ctx.scale((LOGO.r / 256) * zoom, (LOGO.r / 256) * zoom); ctx.translate(-256, -256);
     if (cheia > 0) {
       ctx.globalAlpha = cheia; ctx.shadowColor = "rgb(0 6 20 / .6)"; ctx.shadowBlur = 34 * k; ctx.shadowOffsetY = 14 * k;
@@ -240,12 +238,6 @@ function monta(tela, [logo, rugido, ...poses]) {
       if (u > 0.12) risca(tracos, u - 0.12, 1);
     }
     ctx.restore();
-    // bafo do rugido
-    for (const b of bafo) {
-      const d = t - T.rugido - b.quando; if (d < 0 || d > 1) continue;
-      const s = b.tam * lg * (0.5 + d * 2.6), a = prende(d / 0.12) * (1 - d) * 0.2;
-      ctx.globalAlpha = a; ctx.drawImage(po, lx + lg * (-14 + b.vx * d) - s, LOGO.y + lg * (58 + b.vy * d) - s, s * 2, s * 2);
-    }
     ctx.globalAlpha = 1;
   }
   // palavra até o instante t, já cortada, na tela "corte"
