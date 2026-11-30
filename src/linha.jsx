@@ -47,6 +47,29 @@ function SiteAoVivo({ p, raiz, ativo }) {
   );
 }
 
+/* Coroa do primeiro projeto: cai em cima do card, quica e fica brilhando */
+function Coroa({ chegou }) {
+  const parado = useReducedMotion();
+  return (
+    <motion.span aria-hidden="true" className="pointer-events-none absolute -top-[4.6rem] left-1/2 z-10 -ml-16 block w-32 origin-bottom drop-shadow-[0_0_22px_rgb(255_200_80/.75)]"
+      initial={{ y: -220, rotate: -35, opacity: 0 }} animate={chegou ? { y: 0, rotate: -6, opacity: 1 } : {}} transition={{ type: "spring", stiffness: 190, damping: 11, delay: 0.15 }}>
+      <motion.svg viewBox="0 0 128 84" className="block h-auto w-full overflow-visible" animate={parado ? {} : { rotate: [-2, 2, -2], y: [0, -3, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}>
+        <defs>
+          <linearGradient id="ouro-coroa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff1b8" /><stop offset=".38" stopColor="#f7c548" /><stop offset=".72" stopColor="#d98f1c" /><stop offset="1" stopColor="#a8650c" /></linearGradient>
+          <linearGradient id="faixa-coroa" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#b06d10" /><stop offset=".3" stopColor="#ffdf7e" /><stop offset=".55" stopColor="#e09a24" /><stop offset=".8" stopColor="#ffd76a" /><stop offset="1" stopColor="#a8650c" /></linearGradient>
+          <clipPath id="corte-coroa"><path d="M12 66 5 24l27 19L48 8l16 31L80 8l16 35 27-19-7 42z" /></clipPath>
+        </defs>
+        <path d="M12 66 5 24l27 19L48 8l16 31L80 8l16 35 27-19-7 42z" fill="url(#ouro-coroa)" stroke="#6b3f06" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M64 39 48 8 32 43l16 23h16zM96 43 80 8 70 28l10 38h22z" fill="#fff" opacity=".16" />
+        {!parado && <g clipPath="url(#corte-coroa)"><motion.rect y="0" width="18" height="84" fill="#fff" opacity=".75" style={{ skewX: -20 }} initial={{ x: -40 }} animate={{ x: 170 }} transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 2 }} /></g>}
+        <rect x="10" y="62" width="108" height="16" rx="6" fill="url(#faixa-coroa)" stroke="#6b3f06" strokeWidth="3" />
+        {[[5, 22], [48, 7], [80, 7], [123, 22]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="6" fill="#ffe9a3" stroke="#6b3f06" strokeWidth="2.5" />)}
+        {[[34, "#4b87d5"], [64, "#053886"], [94, "#4b87d5"]].map(([x, c]) => <g key={x}><path d={`M${x} 63.5l7 6.5-7 6.5-7-6.5z`} fill={c} stroke="#fff3c4" strokeWidth="1.5" /><path d={`M${x} 63.5l7 6.5h-14z`} fill="#fff" opacity=".4" /></g>)}
+      </motion.svg>
+    </motion.span>
+  );
+}
+
 function Projeto({ p, i, raiz, ativo, ativar }) {
   const ref = useRef(null);
   const parado = useReducedMotion();
@@ -68,10 +91,11 @@ function Projeto({ p, i, raiz, ativo, ativar }) {
         <motion.i className="block size-6 rounded-full border-4 border-black bg-ouro" initial={{ scale: 0 }} animate={{ scale: chegou ? 1 : 0.5, backgroundColor: chegou ? "#e8a13c" : "#4b87d5" }} transition={{ type: "spring", stiffness: 320, damping: 12 }} />
         {chegou && <motion.i className="absolute inset-0 rounded-full border-3 border-ouro" initial={{ scale: 1, opacity: 1 }} animate={{ scale: 3.6, opacity: 0 }} transition={{ duration: 0.9 }} />}
       </span>
-      <motion.div style={{ x, rotateY: giro, rotateX: tomba, scale: escala, opacity: brilho }} className={`min-w-0 will-change-transform ${lado > 0 ? "lg:order-2" : ""}`}>
+      <motion.div style={{ x, rotateY: giro, rotateX: tomba, scale: escala, opacity: brilho }} className={`relative min-w-0 will-change-transform ${lado > 0 ? "lg:order-2" : ""}`}>
+        {p.coroa && <Coroa chegou={chegou} />}
         <Moldura
           {...(p.rola ? { type: "button", onClick: e => { e.stopPropagation(); ativar(i); }, "aria-pressed": ativo, "aria-label": `${ativo ? "Rolando" : "Rolar"} o site ${p.nome}` } : {})}
-          animate={{ boxShadow: ativo ? "0 0 0 4px #e8a13c, 0 0 70px rgb(232 161 60 / .55)" : "0 0 0 1px rgb(255 255 255 / .22), 0 26px 70px rgb(0 0 0 / .65)" }}
+          animate={{ boxShadow: p.coroa ? "0 0 0 4px #f0b442, 0 0 80px rgb(240 180 66 / .5)" : ativo ? "0 0 0 4px #e8a13c, 0 0 70px rgb(232 161 60 / .55)" : "0 0 0 1px rgb(255 255 255 / .22), 0 26px 70px rgb(0 0 0 / .65)" }}
           whileHover={p.rola && !ativo ? { y: -8 } : undefined} transition={mola}
           className="block w-full overflow-hidden rounded-2xl bg-noite text-left"
         >
@@ -88,6 +112,7 @@ function Projeto({ p, i, raiz, ativo, ativar }) {
         <h3 className="font-titulo text-[clamp(2rem,4vw,3.6rem)] leading-tight uppercase">{p.nome}</h3>
         <p className="text-white/80">{p.data}</p>
         <p className="mt-2 wrap-anywhere">“{p.commit}”</p>
+        {p.coroa && <p className="mt-3 inline-block rounded-2xl bg-ouro px-4 py-1 font-sans font-bold text-noite">{p.coroa}</p>}
         {p.primeiro && <p className="mt-3 inline-block rounded-full bg-ouro px-4 py-1 font-sans font-bold text-noite">1º commit: {p.primeiro}</p>}
       </motion.div>
     </li>

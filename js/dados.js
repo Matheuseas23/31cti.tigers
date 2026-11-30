@@ -30,19 +30,19 @@ const DADOS = {
   ],
 
   // Linha do tempo (abre com o git log): sites ao vivo. rola: true = dá para clicar no card e rolar o site.
-  // primeiro: quem fez o primeiro commit do repositório (aparece no card). Se faltar internet, aparece a foto em assets/linha/
+  // coroa: coloca a coroa em cima do card e mostra a frase. primeiro: quem fez o primeiro commit do repositório (aparece no card). Se faltar internet, aparece a foto em assets/linha/
   projetos: [
-    { nome: "Meus links", ano: 2024, data: "17 mar 2024", hash: "faf9828", commit: "primeiro commit do projeto", url: "https://links-matheussilva12a.vercel.app", foto: "meus-links" },
-    { nome: "Receita", ano: 2024, data: "31 mar 2024", hash: "c7d089f", commit: "Finalização do projeto", primeiro: "Marcio Marçal", url: "https://receita-matheussilva12a.vercel.app", foto: "receita", rola: true },
-    { nome: "Feedback", ano: 2024, data: "28 abr 2024", hash: "e37397d", commit: "Java script dos agradecimentos (Css, JS, e HTML)", primeiro: "Marcio Marçal", url: "https://feedbacmatheussilva12a-matheus-da-silva-garcias-projects.vercel.app", foto: "feedback" },
-    { nome: "Resultados", ano: 2024, data: "3 jun 2024", hash: "09698d1", commit: "Finished", primeiro: "Marcio Marçal", url: "https://matheussilva12a.vercel.app", foto: "resultados" },
-    { nome: "Vertigo", ano: 2024, data: "19 set 2024", hash: "92ebf09", commit: "Projeto Finalizado :)", url: "https://vertigo-rose.vercel.app", foto: "vertigo", rola: true },
-    { nome: "Display-flex", ano: 2024, data: "11 out 2024", hash: "0979b6c", commit: "Commit para conectar o VSCode a este repositório", url: "https://displayflex-henna.vercel.app", foto: "display-flex", rola: true },
-    { nome: "Calculadora de gorjeta", ano: 2025, data: "10 abr 2025", hash: "eb64f9d", commit: "Função para resetar todas as funções da Calculadora", url: "https://calculadora-de-gorjeta-dun.vercel.app", foto: "gorjeta" },
-    { nome: "Quicklist", ano: 2025, data: "8 jun 2025", hash: "15925be", commit: "Organização dos itens do array utilizando a função sort", url: "https://projeto-quicklist.vercel.app", foto: "quicklist" },
-    { nome: "W. Notícias", ano: 2025, data: "8 jun 2025", hash: "179f091", commit: "Adição dos efeitos de hover, estilização da terceira seção e término do projeto", url: "https://noticiasmatheussilva21c.vercel.app", foto: "noticias", rola: true },
-    { nome: "Catálogo de filmes", ano: 2026, data: "3 set 2026", hash: "09fbfd8", commit: "correção de arquivos para o deploy na vercel funcionar e nao dar erro 404", url: "https://cadastro-de-produtos-pi.vercel.app", foto: "filmes" },
-    { nome: "Minhas Músicas", ano: 2026, data: "26 nov 2026", hash: "53c71d3", commit: "Arrastar as músicas para mudar a ordem", url: "https://musicas-frontend-nine.vercel.app", foto: "musicas", rola: true }
+    { nome: "Projeto Meus links", ano: 2024, data: "17 mar 2024", hash: "faf9828", commit: "primeiro commit do projeto", coroa: "Primeiro Projeto. O início de tudo", url: "https://links-matheussilva12a.vercel.app", foto: "meus-links" },
+    { nome: "Projeto Receitas", ano: 2024, data: "31 mar 2024", hash: "c7d089f", commit: "Finalização do projeto", primeiro: "Marcio Marçal", url: "https://receita-matheussilva12a.vercel.app", foto: "receita", rola: true },
+    { nome: "Projeto Feedback", ano: 2024, data: "28 abr 2024", hash: "e37397d", commit: "Java script dos agradecimentos (Css, JS, e HTML)", primeiro: "Marcio Marçal", url: "https://feedbacmatheussilva12a-matheus-da-silva-garcias-projects.vercel.app", foto: "feedback" },
+    { nome: "Projeto Resultados", ano: 2024, data: "3 jun 2024", hash: "09698d1", commit: "Finished", primeiro: "Marcio Marçal", url: "https://matheussilva12a.vercel.app", foto: "resultados" },
+    { nome: "Projeto Vertigo", ano: 2024, data: "19 set 2024", hash: "92ebf09", commit: "Projeto Finalizado :)", url: "https://vertigo-rose.vercel.app", foto: "vertigo", rola: true },
+    { nome: "Projeto Display-flex", ano: 2024, data: "11 out 2024", hash: "0979b6c", commit: "Commit para conectar o VSCode a este repositório", url: "https://displayflex-henna.vercel.app", foto: "display-flex", rola: true },
+    { nome: "Projeto Calculadora de gorjeta", ano: 2025, data: "10 abr 2025", hash: "eb64f9d", commit: "Função para resetar todas as funções da Calculadora", url: "https://calculadora-de-gorjeta-dun.vercel.app", foto: "gorjeta" },
+    { nome: "Projeto Quicklist", ano: 2025, data: "8 jun 2025", hash: "15925be", commit: "Organização dos itens do array utilizando a função sort", url: "https://projeto-quicklist.vercel.app", foto: "quicklist" },
+    { nome: "Projeto Notícias", ano: 2025, data: "8 jun 2025", hash: "179f091", commit: "Adição dos efeitos de hover, estilização da terceira seção e término do projeto", url: "https://noticiasmatheussilva21c.vercel.app", foto: "noticias", rola: true },
+    { nome: "Projeto Catálogo de filmes", ano: 2026, data: "3 set 2026", hash: "09fbfd8", commit: "correção de arquivos para o deploy na vercel funcionar e nao dar erro 404", url: "https://cadastro-de-produtos-pi.vercel.app", foto: "filmes" },
+    { nome: "Projeto Minhas Músicas", ano: 2026, data: "26 nov 2026", hash: "53c71d3", commit: "Arrastar as músicas para mudar a ordem", url: "https://musicas-frontend-nine.vercel.app", foto: "musicas", rola: true }
   ],
   // Tarefa 3: quem fala isso? (frases da arte do Terceirão)
   // certa: "professor" ou "turma". null = a turma ainda não confirmou
