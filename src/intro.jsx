@@ -3,10 +3,13 @@
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import TRACOS from "./logo-tracos.json";
+import { FIM, IMAGENS, montaAbertura } from "./abertura.js";
 
 const INTRO = true;
+const ABERTURA = true; // o tigre que morde TIGERS, antes da intro (abertura.js). Para testar um instante dela: ?abertura=3.2
 const busca = new URLSearchParams(location.search);
 const congelado = busca.has("intro") ? Number(busca.get("intro")) : null;
+const congelaAb = busca.has("abertura") ? Number(busca.get("abertura")) : null;
 export const TEM_INTRO = INTRO && !busca.has("ensaio");
 
 // Tempos (segundos)
@@ -377,35 +380,39 @@ function monta(tela, [logo, rugido, ...poses]) {
     desenhaLogo(t); desenhaRasgos(t); desenhaPalavra(t); desenhaLascas(t); desenhaPata(t, dt);
   }
   medir();
-  return { quadro, medir };
+  return { quadro, medir, ctx, palco: () => ({ k, W, H, parede }) };
 }
 
 export function Intro({ acabar }) {
   const ref = useRef(null);
   useEffect(() => {
-    let id, vivo = true, peca;
+    let id, vivo = true, peca, abre;
     document.body.style.overflow = "hidden";
     const fim = () => { if (vivo) { vivo = false; acabar(); } };
-    const pular = e => { if (congelado === null && !["Shift", "Control", "Alt", "Meta", "F11", "F12", "F5"].includes(e.key)) fim(); };
-    const mudou = () => peca?.medir();
+    const pular = e => { if (congelado === null && congelaAb === null && !["Shift", "Control", "Alt", "Meta", "F11", "F12", "F5"].includes(e.key)) fim(); };
+    const mudou = () => { peca?.medir(); abre?.medir(peca.palco()); };
     const eventos = ["pointerdown", "keydown", "wheel", "touchmove"];
     eventos.forEach(n => addEventListener(n, pular, { passive: true }));
     addEventListener("resize", mudou);
     const limite = setTimeout(() => { if (!peca) fim(); }, 6000); // imagens não vieram: abre o site
     Promise.all([
       Promise.all(["logo-tigers.png", "rugido.webp", "pata-0.webp", "pata-1.webp", "pata-2.webp", "pata-3.webp"].map(n => carrega("assets/" + n))),
-      document.fonts.load('100px "Anton"', "TIGERS")
-    ]).then(([imagens]) => {
+      document.fonts.load('100px "Anton"', "TIGERS"),
+      // se a abertura não carregar, a intro começa direto
+      ABERTURA && congelado === null ? Promise.all(IMAGENS.map(n => carrega("assets/" + n))).catch(() => null) : null
+    ]).then(([imagens, , daAbertura]) => {
       if (!vivo) return;
       peca = monta(ref.current, imagens);
       if (congelado !== null) return peca.quadro(congelado, 0.016);
+      if (daAbertura) { abre = montaAbertura(peca.ctx, daAbertura); abre.medir(peca.palco()); }
+      if (congelaAb !== null && abre) return abre.quadro(congelaAb);
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) { peca.quadro(T.fim, 0); return setTimeout(fim, 1500); }
-      let t = 0, antes = 0;
+      let t = abre ? -FIM : 0, antes = 0; // tempo negativo = abertura
       id = requestAnimationFrame(function passo(agora) {
         // em PC lento o tempo anda devagar em vez de pular o golpe
         const dt = antes ? Math.min((agora - antes) / 1000, 0.05) : 0.016;
         antes = agora; t += dt;
-        peca.quadro(t, dt);
+        if (t < 0) abre.quadro(t + FIM); else peca.quadro(t, dt);
         if (t > T.fim) return fim();
         if (vivo) id = requestAnimationFrame(passo);
       });
