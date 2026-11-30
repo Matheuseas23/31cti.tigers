@@ -9,8 +9,8 @@ const DADOS = {
 
   // Tarefa 1: SÓ fotos com o Marcinho (pedido da turma)
   fotos: [
-    { foto: "assets/fotos/tech-week-26.jpg", legenda: "Tech Week 26", foco: "50% 60%" },
-    { foto: "assets/fotos/palco.jpg", legenda: "[qual evento? turma no palco]", foco: "50% 58%" },
+    { foto: "assets/fotos/tech-week-26.jpg", legenda: "Semana do TI 2026", foco: "50% 60%" },
+    { foto: "assets/fotos/palco.jpg", legenda: "Semana do TI 2026", foco: "50% 58%" },
     { foto: "", legenda: "[foto com o Marcinho]" },
     { foto: "", legenda: "[foto com o Marcinho]" },
     { foto: "", legenda: "[foto com o Marcinho]" },
@@ -32,12 +32,12 @@ const DADOS = {
   // Tarefa 3: quem fala isso? (frases da arte do Terceirão)
   // certa: "professor" ou "turma". null = a turma ainda não confirmou
   quiz: [
-    { frase: "Rodou?", certa: null },
-    { frase: "Atualiza a página", certa: null },
-    { frase: "Meus queridos!", certa: null },
-    { frase: "Vale nota?", certa: null },
-    { frase: "Deu erro!", certa: null },
-    { frase: "Libera mais cedo!", certa: null }
+    { frase: "Rodou?", certa: "professor" },
+    { frase: "Atualiza a página", certa: "professor" },
+    { frase: "Meus queridos!", certa: "professor" },
+    { frase: "Vale nota?", certa: "turma" },
+    { frase: "Deu erro!", certa: "professor" },
+    { frase: "Libera mais cedo!", certa: "turma" }
   ],
 
   // Tarefa 4: um item por aluno (foto do aluno com o Marcinho)
