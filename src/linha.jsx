@@ -1,6 +1,6 @@
 // Linha do tempo: abre quando ele roda o git log. Cada projeto numa janela com o site ao vivo.
 // Só os que têm rolagem (rola: true no dados.js) aceitam interação: clicar no card liga, clicar fora ou Esc desliga.
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { Botao, mola } from "./pecas.jsx";
@@ -9,9 +9,9 @@ const ANOS = [[2024, "1º ano"], [2025, "2º ano"], [2026, "3º ano"]];
 const TELA = [1280, 800]; // o site é aberto como numa tela de computador e reduzido
 
 /* O site de verdade, só montado perto da tela (poupa memória). Sem internet, fica a foto. */
-function SiteAoVivo({ p, raiz, ativo }) {
+function SiteAoVivo({ p, raiz, ativo, margem = "250px 0px" }) {
   const caixa = useRef(null);
-  const perto = useInView(caixa, { root: raiz, margin: "250px 0px" });
+  const perto = useInView(caixa, { root: raiz, margin: margem });
   const [escala, setEscala] = useState(0.4);
   const [rede, setRede] = useState(false);
   const [pronto, setPronto] = useState(false);
@@ -21,6 +21,7 @@ function SiteAoVivo({ p, raiz, ativo }) {
     return () => o.disconnect();
   }, []);
   useEffect(() => {
+    if (p.soFoto) return;
     if (!perto) { setRede(false); setPronto(false); return; }
     let vivo = true;
     fetch(p.url, { mode: "no-cors", referrerPolicy: "no-referrer" }).then(() => vivo && setRede(true)).catch(() => {});
@@ -28,7 +29,9 @@ function SiteAoVivo({ p, raiz, ativo }) {
   }, [perto, p.url]);
   return (
     <div ref={caixa} className="relative aspect-[8/5] overflow-hidden rounded-b-2xl bg-noite">
-      <img src={`assets/linha/${p.foto}.webp`} alt={`Tela do projeto ${p.nome}`} className="absolute inset-0 size-full object-cover object-top" />
+      {p.foto
+        ? <img src={`assets/linha/${p.foto}.webp`} alt={`Tela do projeto ${p.nome}`} className="absolute inset-0 size-full object-cover object-top" />
+        : <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-linear-to-br from-[#0a3f9c] to-noite px-4 text-center font-titulo text-[1.6rem] leading-tight uppercase">{p.nome}</span>}
       {rede && (
         <iframe
           src={p.url} title={`${p.nome} ao vivo`} tabIndex={ativo ? 0 : -1} sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer"
@@ -119,6 +122,54 @@ function Projeto({ p, i, raiz, ativo, ativar }) {
   );
 }
 
+/* Os sites do TCC da sala toda: um mural que a linha do tempo atravessa, logo antes do último projeto */
+function CardTcc({ p, i, raiz, ativo, ativar }) {
+  const ref = useRef(null);
+  const parado = useReducedMotion();
+  const Moldura = p.rola ? motion.button : motion.div;
+  return (
+    <motion.li
+      ref={ref} className="w-full sm:w-[calc(50%-.75rem)] lg:w-[calc(33.333%-1.34rem)]"
+      initial={parado ? false : { opacity: 0, y: 130, scale: 0.6, rotate: [-9, 5, 9][i % 3] }} whileInView={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+      viewport={{ root: raiz, once: true, amount: 0.15 }} transition={{ type: "spring", stiffness: 150, damping: 15, delay: (i % 3) * 0.12 }}
+    >
+      <Moldura
+        {...(p.rola ? { type: "button", onClick: e => { e.stopPropagation(); ativar(`tcc${i}`); }, "aria-pressed": ativo, "aria-label": `${ativo ? "Rolando" : "Rolar"} o site ${p.nome}` } : {})}
+        animate={{ boxShadow: ativo ? "0 0 0 4px #e8a13c, 0 0 70px rgb(232 161 60 / .55)" : "0 0 0 2px rgb(109 178 255 / .55), 0 22px 60px rgb(0 0 0 / .65)" }}
+        whileHover={p.rola && !ativo ? { y: -8 } : undefined} transition={mola}
+        className="block w-full overflow-hidden rounded-2xl bg-noite text-left"
+      >
+        <span className="flex min-h-11 items-center gap-2 bg-linear-to-b from-[#16386f] to-[#0b2450] px-4">
+          <i className="size-3 rounded-full bg-[#ff5f57]" /><i className="size-3 rounded-full bg-[#febc2e]" /><i className="size-3 rounded-full bg-[#28c840]" />
+          {p.rola && <span className={`ml-auto rounded-full px-3 text-sm font-bold whitespace-nowrap ${ativo ? "bg-ouro text-noite" : "bg-white/15"}`}>{ativo ? "Clique fora para soltar" : "Clique para rolar"}</span>}
+        </span>
+        <SiteAoVivo p={p} raiz={raiz} ativo={ativo} margem="0px" />
+      </Moldura>
+      <h3 className="pt-3 text-center font-titulo text-[clamp(1.5rem,2.3vw,2.2rem)] leading-tight uppercase wrap-anywhere">{p.nome}</h3>
+      {p.grupo && <p className="text-center text-white/80 wrap-anywhere">{p.grupo}</p>}
+    </motion.li>
+  );
+}
+
+function Tcc({ raiz, ativo, ativar }) {
+  const ref = useRef(null);
+  const parado = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, container: raiz, offset: ["start end", "start 0.1"] });
+  const x = useTransform(scrollYProgress, [0, 1], parado ? ["0%", "0%"] : ["-18%", "0%"]);
+  if (!DADOS.tcc?.length) return null;
+  return (
+    <li className="relative pl-12 lg:pl-0">
+      <div ref={ref} className="relative grid justify-items-center gap-3 pb-12 text-center">
+        <motion.p aria-hidden="true" style={{ x, WebkitTextStroke: "3px rgb(120 170 255 / .55)" }} className="-mb-[.42em] font-titulo text-[clamp(6rem,19vw,16rem)] leading-none text-transparent select-none">TCC</motion.p>
+        <motion.h3 className="rounded-full bg-ouro px-8 py-2 font-titulo text-[clamp(1.6rem,3.6vw,3rem)] leading-tight text-noite uppercase" initial={{ scale: 0, rotate: 8 }} whileInView={{ scale: 1, rotate: -2 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 260, damping: 14 }}>Os TCCs da sala</motion.h3>
+      </div>
+      <ul className="relative z-[21] flex flex-wrap justify-center gap-x-6 gap-y-12 lg:gap-x-8">
+        {DADOS.tcc.map((p, i) => <CardTcc key={p.url} p={p} i={i} raiz={raiz} ativo={ativo === `tcc${i}`} ativar={ativar} />)}
+      </ul>
+    </li>
+  );
+}
+
 function Ano({ ano, nome, raiz }) {
   const ref = useRef(null);
   const parado = useReducedMotion();
@@ -185,7 +236,12 @@ function Pagina({ fechar }) {
             <section key={ano} aria-label={nome}>
               <Ano ano={ano} nome={nome} raiz={raiz} />
               <ol className="space-y-24 lg:space-y-36">
-                {DADOS.projetos.map((p, i) => p.ano === ano && <Projeto key={p.nome} p={p} i={i} raiz={raiz} ativo={ativo === i} ativar={setAtivo} />)}
+                {DADOS.projetos.map((p, i) => p.ano === ano && (
+                  <Fragment key={p.nome}>
+                    {i === DADOS.projetos.length - 1 && <Tcc raiz={raiz} ativo={ativo} ativar={setAtivo} />}
+                    <Projeto p={p} i={i} raiz={raiz} ativo={ativo === i} ativar={setAtivo} />
+                  </Fragment>
+                ))}
               </ol>
               <ul className="relative mx-auto mt-20 grid max-w-3xl gap-4 pl-12 lg:pl-0">
                 {DADOS.historia.filter(h => h.ano === nome).map((h, i) => (

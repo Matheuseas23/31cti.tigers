@@ -267,7 +267,7 @@ function Historia(p) {
       {p.feito ? (
         <div className="vidro-fosco vidro-noite grid justify-items-start gap-4 p-5 sm:p-7">
           <p className="relative font-mono">$ git log --reverse --graph</p>
-          <p className="relative">{DADOS.projetos.length} projetos em três anos.</p>
+          <p className="relative">{DADOS.projetos.length + (DADOS.tcc?.length ?? 0)} projetos em três anos.</p>
           <div className="relative"><Botao onClick={() => setAberta(true)}>Abrir a linha do tempo</Botao></div>
         </div>
       ) : <RodarGitLog {...p} concluir={() => { p.concluir(); setAberta(true); }} />}

@@ -44,6 +44,16 @@ const DADOS = {
     { nome: "Projeto Catálogo de filmes", ano: 2026, data: "3 set 2026", hash: "09fbfd8", commit: "correção de arquivos para o deploy na vercel funcionar e nao dar erro 404", url: "https://cadastro-de-produtos-pi.vercel.app", foto: "filmes" },
     { nome: "Projeto Minhas Músicas", ano: 2026, data: "26 nov 2026", hash: "53c71d3", commit: "Arrastar as músicas para mudar a ordem", url: "https://musicas-frontend-nine.vercel.app", foto: "musicas", rola: true }
   ],
+
+  // Sites do TCC (Inovatech) da sala: aparecem juntos, antes do último projeto da linha do tempo.
+  // Um item por grupo. Só nome e url são obrigatórios.
+  //   grupo: linha pequena embaixo do nome. rola: true = dá para clicar e rolar.
+  //   foto: imagem de assets/linha/ (sem o .webp) para quando faltar internet; sem ela aparece o nome.
+  //   soFoto: true = não abre ao vivo (para site que não deixa ser mostrado em janela).
+  tcc: [
+    { nome: "Projeto Inovatech", grupo: "Smart Driver", url: "https://inovatech-tcc.vercel.app", foto: "tcc-inovatech", rola: true }
+  ],
+
   // Tarefa 3: quem fala isso? (frases da arte do Terceirão)
   // certa: "professor" ou "turma". null = a turma ainda não confirmou
   quiz: [
