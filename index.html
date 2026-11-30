@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Atividade final | 31CTI</title>
+  <link rel="icon" href="assets/logo-tigers.png">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <!-- Professor, se o senhor está lendo isto, abriu o F12 antes de terminar a atividade. Volte e marque os passos. :) -->
+  <!-- Água do Liquid Glass: o CSS usa este filtro no vidro -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="agua" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves="2" seed="11" result="ruido"/>
+      <feGaussianBlur in="ruido" stdDeviation="1.5" result="ondas"/>
+      <feDisplacementMap in="SourceGraphic" in2="ondas" scale="42" xChannelSelector="R" yChannelSelector="B"/>
+    </filter>
+  </svg>
+  <div id="app"></div>
+  <noscript>Esta atividade precisa do JavaScript ligado.</noscript>
+  <script src="js/dados.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
