@@ -46,12 +46,14 @@ const DADOS = {
   ],
 
   // Sites do TCC (Inovatech) da sala: aparecem juntos, antes do último projeto da linha do tempo.
-  // Um item por grupo. Só nome e url são obrigatórios.
+  // Um item por grupo, com só o nome do grupo (sem "Projeto"). Só nome e url são obrigatórios.
   //   grupo: linha pequena embaixo do nome. rola: true = dá para clicar e rolar.
   //   foto: imagem de assets/linha/ (sem o .webp) para quando faltar internet; sem ela aparece o nome.
   //   soFoto: true = não abre ao vivo (para site que não deixa ser mostrado em janela).
   tcc: [
-    { nome: "Projeto Inovatech", grupo: "Smart Driver", url: "https://inovatech-tcc.vercel.app", foto: "tcc-inovatech", rola: true }
+    { nome: "Vertex", url: "https://site-vertex.vercel.app/inicio/index.html", foto: "tcc-vertex" },
+    { nome: "Maturebox", url: "https://www.matureboxinc.com.br", foto: "tcc-maturebox", rola: true },
+    { nome: "Inovatech", url: "https://inovatech-tcc.vercel.app", foto: "tcc-inovatech", rola: true }
   ],
 
   // Tarefa 3: quem fala isso? (frases da arte do Terceirão)
