@@ -1,4 +1,4 @@
-// Intro: a logo é desenhada, TIGERS é escrito ao lado e a pata do tigre rasga a palavra.
+// Intro: o tigre da logo é desenhado, ruge, o C aparece, TIGERS é escrito ao lado e a pata do tigre rasga a palavra.
 // Qualquer clique, tecla ou rolagem pula. Para tirar: INTRO = false. Para testar um instante: ?intro=4.7 (segundos)
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
@@ -10,8 +10,22 @@ const congelado = busca.has("intro") ? Number(busca.get("intro")) : null;
 export const TEM_INTRO = INTRO && !busca.has("ensaio");
 
 // Tempos (segundos)
-const T = { logo: 0.2, cheia: 1.9, palavra: 1.6, pata: 3.35, golpe: 4.6, fim: 6.9 };
+const T = { logo: 0.2, cheia: 1.45, rugido: 2.15, c: 3.85, palavra: 5.45, pata: 7.1, golpe: 8.3, fim: 10.4 };
 const GOLPE = 0.25;
+
+// Onde fica o C dentro da logo (512x512), para ele aparecer depois do tigre
+const AREA_C = [
+  [[359, 96], [359, 118], [332, 119], [328, 131], [342, 155], [359, 185], [362, 200], [358, 212], [362, 228], [362, 240], [462, 240], [462, 96]],
+  [[158, 365], [168, 321], [186, 321], [196, 334], [237, 349], [262, 339], [272, 328], [289, 294], [300, 290], [306, 308], [312, 318], [365, 292], [462, 288], [462, 470], [150, 470]]
+];
+// 0 = boca fechada, 1 = rugido
+function abreBoca(t) {
+  const d = t - T.rugido;
+  if (d < 0.22 || d > 1.75) return 0;
+  if (d < 0.5) return saida((d - 0.22) / 0.28);
+  if (d < 1.3) return 0.95 + Math.sin(d * 47) * 0.035 + Math.sin(d * 31) * 0.015;
+  return (1 - suave((d - 1.3) / 0.45)) * 0.95;
+}
 
 // Medidas do palco (o centro da tela é 0,0)
 const LOGO = { x: -400, y: 0, r: 190 };
@@ -116,9 +130,9 @@ function suaviza(pts) { // curva que passa pelos pontos
 const novaTela = (l, a) => Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.ceil(l)), height: Math.max(1, Math.ceil(a)) });
 const carrega = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
 
-function monta(tela, [logo, ...poses]) {
+function monta(tela, [logo, rugido, ...poses]) {
   const ctx = tela.getContext("2d", { alpha: false });
-  const tracos = TRACOS.map(([tipo, comp, d]) => ({ tipo, comp, via: new Path2D(d) }));
+  const [tracos, tracosC] = [TRACOS.tigre, TRACOS.c].map(l => l.map(([tipo, comp, d]) => ({ tipo, comp, via: new Path2D(d) })));
   let W, H, k, alto, parede, letra, celulas, corte, mascara, borrao, fonte, topo, base;
 
   function medir() {
@@ -165,6 +179,8 @@ function monta(tela, [logo, ...poses]) {
   const po = novaTela(64, 64), pc = po.getContext("2d"), pg = pc.createRadialGradient(32, 32, 0, 32, 32, 32);
   pg.addColorStop(0, "rgb(205 215 232 / .5)"); pg.addColorStop(1, "rgb(205 215 232 / 0)"); pc.fillStyle = pg; pc.fillRect(0, 0, 64, 64);
 
+  const rb = dado(5), bafo = Array.from({ length: 16 }, () => ({ quando: 0.4 + rb() * 0.75, tam: 22 + rb() * 26, vx: (rb() - 0.5) * 320, vy: 20 + rb() * 190 }));
+
   // lascas e poeira que saem dos rasgos
   const r = dado(91), lascas = [];
   RASGOS.forEach((pts, j) => {
@@ -179,32 +195,59 @@ function monta(tela, [logo, ...poses]) {
     }
   });
 
+  // logo sem o C (o C só aparece depois do rugido)
+  const semC = novaTela(512, 512), sm = semC.getContext("2d");
+  sm.drawImage(logo, 0, 0, 512, 512); sm.fillStyle = FUNDO; sm.globalCompositeOperation = "source-atop";
+  for (const [x, y, r2] of [[361, 183, 6], [356.5, 181, 4.5], [197, 337, 8], [193, 322, 7]]) { sm.beginPath(); sm.arc(x, y, r2, 0, 7); sm.fill(); }
+  const viaC = new Path2D(AREA_C.map(p => "M" + p.map(q => q.join(" ")).join("L") + "Z").join("")); sm.fill(viaC);
+
+  function risca(lista, u, dur) { // desenha os traços como se fosse à mão
+    lista.forEach((s, i) => {
+      const p = suave((u - (i / lista.length) * dur * 0.5 - (s.tipo ? 0.12 : 0)) / (0.3 + Math.min(1, s.comp / 1100) * dur * 0.5));
+      if (p <= 0) return;
+      ctx.strokeStyle = s.tipo ? "rgb(169 165 157 / .75)" : "#ffffff"; ctx.lineWidth = s.tipo ? 1.4 : 2.3;
+      ctx.setLineDash(p < 1 ? [s.comp * p, s.comp * 2] : []); ctx.stroke(s.via);
+    });
+    ctx.setLineDash([]);
+  }
   function desenhaLogo(t) {
     const u = t - T.logo;
     if (u < 0) return;
-    const cheia = suave((t - T.cheia) / 0.65);
+    const cheia = suave((t - T.cheia) / 0.55), o = abreBoca(t), r1 = t - T.rugido;
+    const lado = suave((t - T.c - 1.05) / 0.75), lx = mix(0, LOGO.x, lado), lg = mix(1.6, 1, lado); // ruge grande no centro e depois vai para o lado
+    const folego = r1 > 0 && r1 < 0.32 ? Math.sin((r1 / 0.32) * Math.PI) * 0.035 : 0, zoom = lg * (1 + o * 0.1 - folego);
     ctx.save();
-    ctx.translate(LOGO.x, LOGO.y); ctx.scale(LOGO.r / 256, LOGO.r / 256); ctx.translate(-256, -256);
+    ctx.translate(lx + Math.sin(t * 71) * 2.6 * o, LOGO.y + Math.cos(t * 83) * 2.2 * o); ctx.rotate(Math.sin(t * 9) * 0.02 * o);
+    ctx.scale((LOGO.r / 256) * zoom, (LOGO.r / 256) * zoom); ctx.translate(-256, -256);
     if (cheia > 0) {
       ctx.globalAlpha = cheia; ctx.shadowColor = "rgb(0 6 20 / .6)"; ctx.shadowBlur = 34 * k; ctx.shadowOffsetY = 14 * k;
-      ctx.drawImage(logo, 0, 0, 512, 512); ctx.shadowColor = "transparent";
+      const pronto = t > T.c + 1.15;
+      ctx.drawImage(pronto ? logo : semC, 0, 0, 512, 512); ctx.shadowColor = "transparent";
+      if (o > 0.004) { // o rugido: 12 quadros da própria logo (ver rugir.js nas ferramentas)
+        const m = Math.round(Math.min(o, 1) * 11);
+        ctx.drawImage(rugido, (m % 4) * 480, (m >> 2) * 594, 480, 594, 66, 30, 320, 396);
+      }
+      if (t > T.c && !pronto) { // agora o C
+        ctx.lineCap = ctx.lineJoin = "round"; const tinta = suave((t - T.c - 0.65) / 0.45);
+        ctx.globalAlpha = 1 - tinta; risca(tracosC, t - T.c, 0.7);
+        ctx.globalAlpha = tinta; ctx.save(); ctx.clip(viaC); ctx.drawImage(logo, 0, 0, 512, 512); ctx.restore();
+      }
     }
     if (cheia < 1) {
       ctx.globalAlpha = 1 - cheia; ctx.lineCap = ctx.lineJoin = "round";
-      // aro
-      const aro = suave(u / 0.9);
+      const aro = suave(u / 0.8);
       ctx.strokeStyle = "#dfe8f5"; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.arc(256, 256, 253, -1.9, -1.9 + aro * 6.2832); ctx.stroke();
-      tracos.forEach((s, i) => {
-        const ini = 0.15 + (i / tracos.length) * 0.75 + (s.tipo ? 0.15 : 0), p = suave((u - ini) / (0.35 + Math.min(1, s.comp / 1100) * 0.6));
-        if (p <= 0) return;
-        ctx.strokeStyle = s.tipo ? "rgb(169 165 157 / .75)" : "#ffffff"; ctx.lineWidth = s.tipo ? 1.4 : 2.3;
-        ctx.setLineDash(p < 1 ? [s.comp * p, s.comp * 2] : []); ctx.stroke(s.via);
-      });
-      ctx.setLineDash([]);
+      if (u > 0.12) risca(tracos, u - 0.12, 1);
     }
     ctx.restore();
+    // bafo do rugido
+    for (const b of bafo) {
+      const d = t - T.rugido - b.quando; if (d < 0 || d > 1) continue;
+      const s = b.tam * lg * (0.5 + d * 2.6), a = prende(d / 0.12) * (1 - d) * 0.2;
+      ctx.globalAlpha = a; ctx.drawImage(po, lx + lg * (-14 + b.vx * d) - s, LOGO.y + lg * (58 + b.vy * d) - s, s * 2, s * 2);
+    }
+    ctx.globalAlpha = 1;
   }
-
   // palavra até o instante t, já cortada, na tela "corte"
   function palavraEm(t) {
     const c = corte.getContext("2d");
@@ -334,7 +377,8 @@ function monta(tela, [logo, ...poses]) {
   let tremor = [0, 0];
   function quadro(t, dt) {
     const d = t - T.golpe - 0.06;
-    tremor = [0, 0];
+    const o = abreBoca(t); // o rugido faz a tela vibrar
+    tremor = [Math.sin(t * 91) * 3.2 * o, Math.cos(t * 77) * 3.2 * o];
     if (d > 0 && d < 0.7) { const a = 13 * Math.exp(-d * 8); tremor = [-Math.cos(d * 62) * a * 0.6, Math.cos(d * 55) * a]; }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(parede, 0, 0);
     ctx.setTransform(k, 0, 0, k, W / 2 + tremor[0] * k, H / 2 + tremor[1] * k);
@@ -357,7 +401,7 @@ export function Intro({ acabar }) {
     addEventListener("resize", mudou);
     const limite = setTimeout(() => { if (!peca) fim(); }, 6000); // imagens não vieram: abre o site
     Promise.all([
-      Promise.all(["logo-tigers.png", "pata-0.webp", "pata-1.webp", "pata-2.webp", "pata-3.webp"].map(n => carrega("assets/" + n))),
+      Promise.all(["logo-tigers.png", "rugido.webp", "pata-0.webp", "pata-1.webp", "pata-2.webp", "pata-3.webp"].map(n => carrega("assets/" + n))),
       document.fonts.load('100px "Anton"', "TIGERS")
     ]).then(([imagens]) => {
       if (!vivo) return;
