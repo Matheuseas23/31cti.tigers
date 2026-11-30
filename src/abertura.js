@@ -117,12 +117,10 @@ export function montaAbertura(ctx, [palavra, presas, mandibula, dentes, lingua, 
     x.globalCompositeOperation = "destination-in"; const g = x.createRadialGradient(80, 80, 20, 80, 80, 78); g.addColorStop(0, "#000"); g.addColorStop(1, "transparent"); x.fillStyle = g; x.fillRect(0, 0, 160, 160);
     return c;
   });
-  // fumaça 2D: bolas chapadas, como desenho; o jato estoura, para no ar e murcha
-  const fumaca = [];
-  for (const m of [-1, 1]) {
-    for (let i = 0; i < 24; i++) { const f = i / 23, lado = Math.sin(i * 2.4) * 74 * f ** 1.2; fumaca.push({ m, x: 4 + 350 * f ** 1.05, y: lado, r: 10 + 42 * f ** 0.8 * (0.7 + r() * 0.5), espera: 0.07 * f, murcha: 0.18 + 0.17 * f, curva: f > 0.3 && i % 3 === 0 }); }
-    for (let i = 0; i < 5; i++) fumaca.push({ m, x: 350 + r() * 130, y: (r() - 0.5) * 210, r: 6 + r() * 12, espera: 0.08 + r() * 0.05, murcha: 0.26 + r() * 0.12 });
-  }
+  // fumaça 2D, de touro bravo: um jato por narina, fino na saída, que abre num tufo com espirais
+  const JATO = [[60, -14, 108, -30, 146, -58], [150, -96, 202, -108, 220, -74], [246, -104, 298, -74, 280, -34], [326, -30, 330, 22, 290, 28], [306, 68, 262, 92, 232, 64], [218, 98, 166, 92, 158, 54], [112, 32, 60, 14, 0, 7]];
+  const ESPIRAIS = [[[220, -74], [204, -66, 198, -44, 214, -36], [226, -31, 234, -42, 226, -50]], [[280, -34], [260, -44, 238, -28, 246, -10], [252, 2, 268, -4, 264, -15]], [[290, 28], [272, 34, 252, 22, 258, 6]], [[232, 64], [216, 56, 210, 36, 226, 28], [238, 23, 244, 35, 236, 41]]];
+  const VENTO = [[[30, -3], [90, -10], [176, -40], 3.4], [[46, 3], [110, 8], [196, 4], 3], [[60, 7], [104, 20], [160, 34], 2.6]];
   // poeira e lascas da quebra
   const poeira = Array.from({ length: 54 }, (_, i) => { const x = (r() - 0.5) * 900 * (i < 26 ? 0.45 : 1), y = PAL.y + (r() - 0.5) * 190; return { nasce: (i < 12 ? T.mordida + 0.02 : T.quebra + Math.abs(x) / 2600) + r() * 0.06, x, y, vx: x * 0.9 + (r() - 0.5) * 240, vy: (r() - 0.6) * 190, tam: 30 + r() * 50, img: tufos[i % 4], g0: r() * 6 }; });
   const lascas = Array.from({ length: 150 }, (_, i) => { const cedo = i < 46, x = (r() - 0.5) * (cedo ? 250 : 1000), y = PAL.y + (r() - 0.5) * 190, an = Math.atan2(y - PAL.y, x) + (r() - 0.5), v = 140 + r() * 620; return { nasce: cedo ? T.mordida + r() * 0.1 + (i % 3) * 0.14 : T.quebra + Math.abs(x) / 2600, x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.6 - 180 * r(), tam: 1.6 + r() ** 3 * 11, g: r() * 6, vg: (r() - 0.5) * 24, vira: r() * 6, vv: (r() - 0.5) * 20, cor: ["#e9e7e2", "#c9c6c0", "#8f8d8b", "#b3afa8"][i % 4], forma: Array.from({ length: 5 }, (_, n) => { const w = (n / 5) * 6.283, d = 0.45 + r() * 0.75; return [Math.cos(w) * d, Math.sin(w) * d * 0.7]; }) }; });
@@ -215,17 +213,21 @@ export function montaAbertura(ctx, [palavra, presas, mandibula, dentes, lingua, 
     for (const l of lascas) { const d = t - l.nasce; if (d < 0 || d > 2) continue; const y = l.y + l.vy * d + 800 * d * d; if (y > alto + 30) continue; ctx.save(); ctx.translate(l.x + l.vx * d, y); ctx.rotate(l.g + l.vg * d); ctx.scale(l.tam, l.tam * Math.cos(l.vira + l.vv * d)); caminho(ctx, l.forma); ctx.fillStyle = l.cor; ctx.fill(); ctx.restore(); }
   }
   function fumacaEm(t) {
-    const d = t - T.solta; if (d < 0 || d > 0.75) return;
+    let d = t - T.solta; if (d < 0 || d > 0.56) return;
+    d = Math.floor(d * 24) / 24 + 0.02; // quadro a quadro, como desenho animado
     const o = tigreEm(T.solta + 0.06), q = TIG.esc / 2.5, s = TIG.esc * o.esc;
+    const h = saida(d / 0.14), c = suave((d - 0.19) / 0.16), fim = prende((d - 0.27) / 0.25); if (fim >= 1) return;
+    const rabo = 150 * c, X = x => (x < 150 ? rabo + x * (1 - rabo / 150) : x), fecha = 1 - c; // o rabo solta da narina
+    const ex = (0.2 + 0.8 * h) * (1 + 0.16 * fim), ey = (0.3 + 0.7 * h) * (1 - fim ** 1.5) * (1 + 0.05 * Math.sin(d * 70));
+    const forma = () => { ctx.beginPath(); ctx.moveTo(X(0), -7 * fecha); for (const [a, b, e, g, x, y] of JATO) ctx.bezierCurveTo(X(a), b, X(e), g, X(x), x ? y : y * fecha); ctx.closePath(); };
+    const fita = ([a, b, e, w]) => { ctx.beginPath(); ctx.moveTo(X(a[0]), a[1]); ctx.quadraticCurveTo(X(b[0]), b[1] - w, X(e[0]), e[1]); ctx.quadraticCurveTo(X(b[0]), b[1] + w, X(a[0]), a[1]); ctx.fill(); };
     for (const m of [-1, 1]) {
-      ctx.save(); ctx.translate(m * 21 * s, PAL.y + 14 + o.y + (239 - TIG.cy) * s * o.sy); ctx.scale(m * q, q); ctx.rotate(0.2);
-      const bolas = [];
-      for (const b of fumaca) { if (b.m !== m) continue; const n = saida((d - b.espera) / 0.13), g = n * (1 - suave((d - b.murcha) / 0.2)); if (g > 0.02) bolas.push([b.x * n + 55 * d, b.y * n - 26 * d, b.r * g, b.curva]); }
-      const passa = (cor, dx, dy, k2, mais) => { ctx.fillStyle = cor; ctx.beginPath(); for (const [x, y, rr] of bolas) { const z = rr * k2 + mais; if (z <= 0) continue; ctx.moveTo(x + dx * rr + z, y + dy * rr); ctx.arc(x + dx * rr, y + dy * rr, z, 0, 7); } ctx.fill(); };
-      passa("#00142f", 0, 0, 1, 5); passa("#a9bfe0", 0, 0, 1, 0); passa("#fff", -0.04, -0.3, 0.8, 0);
-      ctx.strokeStyle = "#8ea8d2"; ctx.lineCap = "round"; ctx.lineWidth = 3.4; for (const [x, y, rr, cv] of bolas) if (cv && rr > 12) { ctx.beginPath(); ctx.arc(x, y, rr * 0.62, 0.1, 2.1); ctx.stroke(); } // curvas do desenho
-      // riscos de velocidade
-      if (d < 0.2) { const a = saida(d / 0.12), z = 1 - prende((d - 0.08) / 0.12); ctx.fillStyle = "#fff"; for (const [g, c] of [[-0.3, 330], [0.34, 300]]) { const x1 = 90 + c * a, x0 = 60 + c * a * (1 - z * 0.6), w = 4.5 * z; ctx.save(); ctx.rotate(g); ctx.beginPath(); ctx.moveTo(x0, 0); ctx.quadraticCurveTo((x0 + x1) / 2, -w, x1, 0); ctx.quadraticCurveTo((x0 + x1) / 2, w, x0, 0); ctx.fill(); ctx.restore(); } }
+      ctx.save(); ctx.translate(m * 20 * s, PAL.y + 14 + o.y + (239 - TIG.cy) * s * o.sy); ctx.scale(m * q, q); ctx.rotate(0.5); ctx.translate(60 * prende((d - 0.12) / 0.4), 0); ctx.scale(ex, ey); ctx.lineJoin = ctx.lineCap = "round";
+      forma(); ctx.lineWidth = 11; ctx.strokeStyle = "#00142f"; ctx.stroke(); ctx.fillStyle = "#b4c6e4"; ctx.fill();
+      ctx.save(); forma(); ctx.clip(); ctx.translate(-9, -15); forma(); ctx.fillStyle = "#fff"; ctx.fill(); ctx.restore();
+      ctx.strokeStyle = "#00142f"; ctx.lineWidth = 5; for (const [p, ...cs] of ESPIRAIS) { ctx.beginPath(); ctx.moveTo(...p); for (const k2 of cs) ctx.bezierCurveTo(...k2); ctx.stroke(); }
+      ctx.fillStyle = "#7f9bca"; for (const v of VENTO) fita(v);
+      if (d < 0.3) { ctx.fillStyle = "#fff"; fita([[70, -52], [130, -84], [196, -134], 4 * (1 - fim)]); fita([[74, 48], [130, 78], [180, 124], 4 * (1 - fim)]); } // riscos de velocidade
       ctx.restore();
     }
   }
