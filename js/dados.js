@@ -45,6 +45,15 @@ const DADOS = {
     { nome: "Projeto Minhas Músicas", ano: 2026, data: "26 nov 2026", hash: "53c71d3", commit: "Arrastar as músicas para mudar a ordem", url: "https://musicas-frontend-nine.vercel.app", foto: "musicas", rola: true }
   ],
 
+  // Sites da Edutec: aparecem juntos no fim do 2º ano da linha do tempo. Campos dos sites iguais aos do TCC, logo abaixo.
+  edutec: {
+    titulo: "Edutec",
+    selo: "Outubro de 2025",
+    sites: [
+      { nome: "Bioceans", url: "https://site-edutec.vercel.app/", foto: "edutec-bioceans", rola: true }
+    ]
+  },
+
   // Sites do TCC (Inovatech) da sala: aparecem juntos, antes do último projeto da linha do tempo.
   // Um item por grupo, com só o nome do grupo (sem "Projeto"). Só nome e url são obrigatórios.
   //   selo: frase num selo roxo embaixo do nome. grupo: linha pequena embaixo do nome. rola: true = dá para clicar e rolar.

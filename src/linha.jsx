@@ -122,19 +122,19 @@ function Projeto({ p, i, raiz, ativo, ativar }) {
   );
 }
 
-/* Os sites do TCC da sala toda: um mural que a linha do tempo atravessa, logo antes do último projeto */
-function CardTcc({ p, i, raiz, ativo, ativar }) {
+/* Murais (Edutec e TCC): vários sites da sala juntos, atravessados pela linha do tempo */
+function CardMural({ p, i, chave, sozinho, raiz, ativo, ativar }) {
   const ref = useRef(null);
   const parado = useReducedMotion();
   const Moldura = p.rola ? motion.button : motion.div;
   return (
     <motion.li
-      ref={ref} className="w-full sm:w-[calc(50%-.75rem)] lg:w-[calc(33.333%-1.34rem)]"
+      ref={ref} className={`w-full ${sozinho ? "max-w-2xl" : "sm:w-[calc(50%-.75rem)] lg:w-[calc(33.333%-1.34rem)]"}`}
       initial={parado ? false : { opacity: 0, y: 130, scale: 0.6, rotate: [-9, 5, 9][i % 3] }} whileInView={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
       viewport={{ root: raiz, once: true, amount: 0.15 }} transition={{ type: "spring", stiffness: 150, damping: 15, delay: (i % 3) * 0.12 }}
     >
       <Moldura
-        {...(p.rola ? { type: "button", onClick: e => { e.stopPropagation(); ativar(`tcc${i}`); }, "aria-pressed": ativo, "aria-label": `${ativo ? "Rolando" : "Rolar"} o site ${p.nome}` } : {})}
+        {...(p.rola ? { type: "button", onClick: e => { e.stopPropagation(); ativar(chave); }, "aria-pressed": ativo, "aria-label": `${ativo ? "Rolando" : "Rolar"} o site ${p.nome}` } : {})}
         animate={{ boxShadow: ativo ? "0 0 0 4px #e8a13c, 0 0 70px rgb(232 161 60 / .55)" : "0 0 0 2px rgb(109 178 255 / .55), 0 22px 60px rgb(0 0 0 / .65)" }}
         whileHover={p.rola && !ativo ? { y: -8 } : undefined} transition={mola}
         className="block w-full overflow-hidden rounded-2xl bg-noite text-left"
@@ -155,20 +155,20 @@ function CardTcc({ p, i, raiz, ativo, ativar }) {
   );
 }
 
-function Tcc({ raiz, ativo, ativar }) {
+function Mural({ id, titulo, selo, sites, raiz, ativo, ativar }) {
   const ref = useRef(null);
   const parado = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, container: raiz, offset: ["start end", "start 0.1"] });
   const x = useTransform(scrollYProgress, [0, 1], parado ? ["0%", "0%"] : ["-18%", "0%"]);
-  if (!DADOS.tcc?.length) return null;
+  if (!sites?.length) return null;
   return (
     <li className="relative pl-12 lg:pl-0">
       <div ref={ref} className="relative grid justify-items-center gap-3 pb-12 text-center">
-        <motion.p aria-hidden="true" style={{ x, WebkitTextStroke: "3px rgb(120 170 255 / .55)" }} className="-mb-[.42em] font-titulo text-[clamp(6rem,19vw,16rem)] leading-none text-transparent select-none">TCC</motion.p>
-        <motion.h3 className="rounded-full bg-ouro px-8 py-2 font-titulo text-[clamp(1.6rem,3.6vw,3rem)] leading-tight text-noite uppercase" initial={{ scale: 0, rotate: 8 }} whileInView={{ scale: 1, rotate: -2 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 260, damping: 14 }}>Os TCCs da sala</motion.h3>
+        <motion.p aria-hidden="true" style={{ x, WebkitTextStroke: "3px rgb(120 170 255 / .55)" }} className="-mb-[.42em] font-titulo text-[clamp(6rem,19vw,16rem)] leading-none text-transparent uppercase select-none">{titulo}</motion.p>
+        <motion.h3 className="rounded-full bg-ouro px-8 py-2 font-titulo text-[clamp(1.6rem,3.6vw,3rem)] leading-tight text-noite uppercase" initial={{ scale: 0, rotate: 8 }} whileInView={{ scale: 1, rotate: -2 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 260, damping: 14 }}>{selo}</motion.h3>
       </div>
       <ul className="relative z-[21] flex flex-wrap justify-center gap-x-6 gap-y-12 lg:gap-x-8">
-        {DADOS.tcc.map((p, i) => <CardTcc key={p.url} p={p} i={i} raiz={raiz} ativo={ativo === `tcc${i}`} ativar={ativar} />)}
+        {sites.map((p, i) => <CardMural key={p.url} p={p} i={i} chave={id + i} sozinho={sites.length === 1} raiz={raiz} ativo={ativo === id + i} ativar={ativar} />)}
       </ul>
     </li>
   );
@@ -242,10 +242,11 @@ function Pagina({ fechar }) {
               <ol className="space-y-24 lg:space-y-36">
                 {DADOS.projetos.map((p, i) => p.ano === ano && (
                   <Fragment key={p.nome}>
-                    {i === DADOS.projetos.length - 1 && <Tcc raiz={raiz} ativo={ativo} ativar={setAtivo} />}
+                    {i === DADOS.projetos.length - 1 && <Mural id="tcc" titulo="TCC" selo="Os TCCs da sala" sites={DADOS.tcc} raiz={raiz} ativo={ativo} ativar={setAtivo} />}
                     <Projeto p={p} i={i} raiz={raiz} ativo={ativo === i} ativar={setAtivo} />
                   </Fragment>
                 ))}
+                {ano === 2025 && DADOS.edutec && <Mural id="edutec" {...DADOS.edutec} raiz={raiz} ativo={ativo} ativar={setAtivo} />}
               </ol>
               <ul className="relative mx-auto mt-20 grid max-w-3xl gap-4 pl-12 lg:pl-0">
                 {DADOS.historia.filter(h => h.ano === nome).map((h, i) => (
