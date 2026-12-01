@@ -64,7 +64,8 @@ const DADOS = {
     { nome: "Cuidado Eterno", url: "https://tcc-site-dusky.vercel.app/pags/detalhes.html", foto: "tcc-cuidado-eterno", rola: true },
     { nome: "Maturebox", url: "https://www.matureboxinc.com.br", foto: "tcc-maturebox", rola: true, selo: "Matheus Garcia ajudou a conectar o backend com o protótipo" },
     { nome: "Inovatech", url: "https://inovatech-tcc.vercel.app", foto: "tcc-inovatech", rola: true },
-    { nome: "Readapt", url: "https://readapt-frontend.vercel.app/", foto: "tcc-readapt", rola: true }
+    { nome: "Readapt", url: "https://readapt-frontend.vercel.app/", foto: "tcc-readapt", rola: true },
+    { nome: "VisionTech", url: "https://med-tech-tcc.vercel.app/", foto: "tcc-visiontech", rola: true }
   ],
 
   // Tarefa 3: quem fala isso? (frases da arte do Terceirão)
