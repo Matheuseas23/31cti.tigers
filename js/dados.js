@@ -52,9 +52,10 @@ const DADOS = {
   //   soFoto: true = não abre ao vivo (para site que não deixa ser mostrado em janela).
   tcc: [
     { nome: "Vertex", url: "https://site-vertex.vercel.app/inicio/index.html", foto: "tcc-vertex" },
-    { nome: "Maturebox", url: "https://www.matureboxinc.com.br", foto: "tcc-maturebox", rola: true, selo: "Matheus Garcia ajudou a conectar o backend com o protótipo" },
     { nome: "Cuidado Eterno", url: "https://tcc-site-dusky.vercel.app/pags/detalhes.html", foto: "tcc-cuidado-eterno", rola: true },
-    { nome: "Inovatech", url: "https://inovatech-tcc.vercel.app", foto: "tcc-inovatech", rola: true }
+    { nome: "Maturebox", url: "https://www.matureboxinc.com.br", foto: "tcc-maturebox", rola: true, selo: "Matheus Garcia ajudou a conectar o backend com o protótipo" },
+    { nome: "Inovatech", url: "https://inovatech-tcc.vercel.app", foto: "tcc-inovatech", rola: true },
+    { nome: "Readapt", url: "https://readapt-frontend.vercel.app/", foto: "tcc-readapt", rola: true }
   ],
 
   // Tarefa 3: quem fala isso? (frases da arte do Terceirão)
