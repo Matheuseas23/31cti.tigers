@@ -47,12 +47,12 @@ const DADOS = {
 
   // Sites do TCC (Inovatech) da sala: aparecem juntos, antes do último projeto da linha do tempo.
   // Um item por grupo, com só o nome do grupo (sem "Projeto"). Só nome e url são obrigatórios.
-  //   grupo: linha pequena embaixo do nome. rola: true = dá para clicar e rolar.
+  //   selo: frase num selo roxo embaixo do nome. grupo: linha pequena embaixo do nome. rola: true = dá para clicar e rolar.
   //   foto: imagem de assets/linha/ (sem o .webp) para quando faltar internet; sem ela aparece o nome.
   //   soFoto: true = não abre ao vivo (para site que não deixa ser mostrado em janela).
   tcc: [
     { nome: "Vertex", url: "https://site-vertex.vercel.app/inicio/index.html", foto: "tcc-vertex" },
-    { nome: "Maturebox", url: "https://www.matureboxinc.com.br", foto: "tcc-maturebox", rola: true },
+    { nome: "Maturebox", url: "https://www.matureboxinc.com.br", foto: "tcc-maturebox", rola: true, selo: "Matheus Garcia ajudou a conectar o backend com o protótipo" },
     { nome: "Inovatech", url: "https://inovatech-tcc.vercel.app", foto: "tcc-inovatech", rola: true }
   ],
 

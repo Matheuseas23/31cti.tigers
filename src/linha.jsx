@@ -147,6 +147,10 @@ function CardTcc({ p, i, raiz, ativo, ativar }) {
       </Moldura>
       <h3 className="pt-3 text-center font-titulo text-[clamp(1.5rem,2.3vw,2.2rem)] leading-tight uppercase wrap-anywhere">{p.nome}</h3>
       {p.grupo && <p className="text-center text-white/80 wrap-anywhere">{p.grupo}</p>}
+      {p.selo && (
+        <motion.p className="mx-auto mt-3 w-fit rounded-2xl bg-[#7c3aed] px-4 py-1.5 text-center leading-snug font-bold text-white shadow-[0_0_34px_rgb(139_92_246/.7)] wrap-anywhere"
+          initial={parado ? false : { scale: 0, rotate: -6 }} whileInView={{ scale: 1, rotate: 0 }} viewport={{ root: raiz, once: true }} transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.5 }}>{p.selo}</motion.p>
+      )}
     </motion.li>
   );
 }
