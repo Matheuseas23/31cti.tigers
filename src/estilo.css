@@ -71,6 +71,8 @@
 html[data-leve] .vidro { backdrop-filter: blur(8px) saturate(170%); }
 html[data-leve="2"] :is(.vidro, .vidro-fosco) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(40 100 190 / .42); }
 html[data-leve="2"] .vidro-fosco.vidro-noite { background: rgb(3 23 58 / .82); }
+/* Card em destaque (a representante da sala): azul forte, vale também no modo leve */
+html .vidro.vidro-destaque { background: rgb(30 105 235 / .62); border: 2px solid #9cc8ff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 0 0 4px rgb(75 135 213 / .35), 0 0 46px rgb(70 150 255 / .65), 0 18px 44px rgb(1 10 40 / .38); }
 
 /* Fundo da linha do tempo: o do Minhas Músicas (2 manchas se movendo), preto com o azul da sala e mais forte */
 .manchas { position: absolute; inset: 0 0 auto; height: 100vh; height: 100dvh; overflow: hidden; background: #000; pointer-events: none; }
