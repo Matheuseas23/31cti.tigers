@@ -79,14 +79,15 @@ const DADOS = {
     { frase: "Libera mais cedo!", certa: "turma" }
   ],
 
-  // Tarefa 4: um item por aluno (foto do aluno com o Marcio)
+  // Tarefa 4: um item por aluno (foto do aluno com o Marcio). Recados exatamente como cada um mandou.
+  // \n no recado = quebra de linha.
   alunos: [
     { nome: "Matheus Garcia", foto: "", recado: "[recado do Matheus]" },
-    { nome: "[nome]", foto: "", recado: "[recado]" },
-    { nome: "[nome]", foto: "", recado: "[recado]" },
-    { nome: "[nome]", foto: "", recado: "[recado]" },
-    { nome: "[nome]", foto: "", recado: "[recado]" },
-    { nome: "[nome]", foto: "", recado: "[recado]" }
+    { nome: "Geovana", foto: "", recado: "Sou muito feliz e grata por ter tido o senhor como meu professor! Obrigada por todos os momentos que compartilhamos, por cada conversa, pelas fofocas, pelas risadas e por todos os conselhos. Obrigada também por ter despertado em mim essa paixão pelo TI e por tornar os dias mais leves e divertidos. Vou levar comigo não só tudo o que aprendi em sala de aula, mas também cada momento e cada lembrança que construímos ao longo desse tempo. O senhor é muito especial e tenho certeza de que será sempre lembrado com muito carinho. Foi um privilégio ter sido sua aluna! Espero que saiba o quanto marcou minha trajetória e o quanto sou grata por isso. ❤️" },
+    { nome: "Leciane", foto: "", recado: "Obrigada por todos os ensinamentos. Saiba que foi muito bom te ter como professor durante esses anos. Assim como a minha irmã, eu tive o privilégio de ter você como professor; você conseguia ser engraçado até quando passava dos limites com a gente (claro que, muitas vezes, você estava certo e a sala merecia a bronca), mas poder ouvir cada risada sua logo após as broncas era incrível. Vou guardar todas as aulas no meu coração, mesmo que eu não lembre da maioria, mas sempre vou lembrar que ter compartilhado esses anos com você foi maravilhoso.\nass. Leci" },
+    { nome: "Pedro Xavier", foto: "", recado: "marcio foi um prazer ser seu aluno vc foi um otimo professor e quero ter vc como um amigo mais pra frente tmjj gordao vc ta no meu coraçao te considero um amigo do peito agr q acabou" },
+    { nome: "Eros Max", foto: "", recado: "Monjaro ❌️ Academia ✅" },
+    { nome: "Vitor Garcia", foto: "", recado: "Márcio, sou muito grato por ter conhecido você e ter superado todas as coisas ótimas que eu já ouvia sobre sua pessoa quando eu sonhava em entrar no TI. O Senhor te usa para auxiliar e abençoar diariamente, seja em tratamento de professor ou em tratamento de amigo. A proximidade que você cria com os alunos é inexplicável e nós auxilia muito. Espero falar contigo mais vezes Maestro! ass: Vitor" }
   ],
 
   // Tarefa 5: a carta. Um item por parágrafo

@@ -210,11 +210,11 @@ function Quiz({ feito, concluir }) {
 /* 4. Recados: entram dos lados */
 function Mural() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
       {DADOS.alunos.map((a, i) => (
         <motion.article
           key={i}
-          className="vidro p-4"
+          className="vidro mb-4 break-inside-avoid p-4"
           initial={{ opacity: 0, y: 50, rotate: i % 2 ? 3 : -3 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }}
           viewport={aoVer} transition={{ ...mola, delay: (i % 3) * 0.08 }} whileHover={{ y: -6 }}
         >
@@ -222,7 +222,7 @@ function Mural() {
             <Foto src={a.foto} alt="" className="size-16 shrink-0 rounded-full" />
             <h3 className="min-w-0 leading-tight font-bold wrap-anywhere">{a.nome}</h3>
           </div>
-          <p className="mt-2 wrap-anywhere">{a.recado}</p>
+          <p className="mt-2 whitespace-pre-line wrap-anywhere">{a.recado}</p>
         </motion.article>
       ))}
     </div>
