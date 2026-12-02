@@ -91,7 +91,8 @@ const DADOS = {
     { nome: "Vitor Garcia", foto: "assets/fotos/alunos/vitor.jpg", recado: "Márcio, sou muito grato por ter conhecido você e ter superado todas as coisas ótimas que eu já ouvia sobre sua pessoa quando eu sonhava em entrar no TI. O Senhor te usa para auxiliar e abençoar diariamente, seja em tratamento de professor ou em tratamento de amigo. A proximidade que você cria com os alunos é inexplicável e nós auxilia muito. Espero falar contigo mais vezes Maestro! ass: Vitor" },
     // recado escrito pelo Claude a pedido do próprio Gustavo (02/12/2026)
     { nome: "Gustavo Lima", foto: "", recado: "Marcio, obrigado por esses três anos! Aprendi com você muito mais do que HTML, CSS e JavaScript: aprendi a não desistir quando o código não roda (e a ouvir um \"Rodou?\" logo depois 😂). Valeu pela paciência com a sala, pelas risadas e por todos os conselhos. Você foi muito mais que um professor, foi um amigo pra turma toda. Vou levar suas aulas comigo pra sempre. Tmj, professor!\nass: Gustavo" },
-    { nome: "Pietra", foto: "assets/fotos/alunos/pietra.jpg", recado: "Obrigado pelos seus ensinamentos e didáticas Marcio. Você é um professor muito bom" }
+    { nome: "Pietra", foto: "assets/fotos/alunos/pietra.jpg", recado: "Obrigado pelos seus ensinamentos e didáticas Marcio. Você é um professor muito bom" },
+    { nome: "Brandão", foto: "", recado: "Obrigado pelos ensinamentos e aprendizado Márcio, saiba que levarei todos  os aprendizados para a minha vida. Sentirei saudade de encher o seu saco todos os dias e ficar apertando sua teta kkkkkkkkkkkk. Um abraço Marcinho, que Deus te abençoe sempre🫂 - Brandão" }
   ],
 
   // Tarefa 5: a carta. Um item por parágrafo
