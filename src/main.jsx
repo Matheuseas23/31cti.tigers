@@ -13,7 +13,24 @@ for (const f of ["Anton", "Abril Fatface", "Kaushan Script", "JetBrains Mono"]) 
 
 const TOTAL = PASSOS.length;
 const ensaio = new URLSearchParams(location.search).get("ensaio");
-const inicial = ensaio === "fim" ? TOTAL : Math.min(Number(ensaio) || 0, TOTAL);
+
+/* MODO DE CONSTRUÇÃO (temporário, só enquanto a turma monta o site).
+   Ligado: o progresso fica salvo no aparelho, cada tarefa tem o botão "Pular" e aparece a etiqueta
+   "Modo de teste" com "Recomeçar". ANTES DA APRESENTAÇÃO: EM_CONSTRUCAO = false ("tira o modo de construção").
+   Desligado, nada é lido nem gravado: o Marcio sempre começa do zero. */
+const EM_CONSTRUCAO = true;
+const CHAVE = "atividade-31cti-feitos";
+const salvo = EM_CONSTRUCAO ? Math.min(Number(localStorage.getItem(CHAVE)) || 0, TOTAL) : 0;
+const inicial = ensaio === "fim" ? TOTAL : ensaio !== null ? Math.min(Number(ensaio) || 0, TOTAL) : salvo;
+
+function ModoDeTeste() {
+  return (
+    <div className="fixed bottom-3 left-3 z-40 flex items-center gap-2 rounded-full bg-black/80 py-1.5 pr-1.5 pl-4 text-sm font-bold text-white shadow-lg">
+      Modo de teste
+      <button type="button" onClick={() => { localStorage.removeItem(CHAVE); location.replace(location.pathname); }} className="min-h-9 rounded-full bg-ouro px-3 text-noite">Recomeçar</button>
+    </div>
+  );
+}
 
 /* Fundo: a marca d'água TIGERS, deslizando com a rolagem.
    Nada aqui recebe clique nem muda a rolagem: só acompanha.
@@ -136,7 +153,10 @@ function Passo({ passo, i, feitos, marcar }) {
       <AnimatePresence initial={false}>
         {mostrar && (
           <motion.div className="overflow-hidden" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}>
-            <div className="px-1 pt-4 pb-6 sm:px-3"><Conteudo feito={feito && !ultimo} concluir={() => marcar(i + 1)} /></div>
+            <div className="px-1 pt-4 pb-6 sm:px-3">
+              <Conteudo feito={feito && !ultimo} concluir={() => marcar(i + 1)} />
+              {EM_CONSTRUCAO && atual && <button type="button" onClick={() => marcar(i + 1)} className="mt-4 min-h-11 rounded-full border-2 border-dashed border-white/70 px-5 font-bold">Pular (modo de teste)</button>}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -145,9 +165,14 @@ function Passo({ passo, i, feitos, marcar }) {
 }
 function App() {
   const [feitos, setFeitos] = useState(inicial);
-  const [final, setFinal] = useState(inicial === TOTAL);
+  // progresso salvo: ao reabrir não toca o final de novo (dá para tocar pelo Deploy)
+  const [final, setFinal] = useState(inicial === TOTAL && ensaio !== null);
   function marcar(n) {
-    setFeitos(f => Math.max(f, n));
+    setFeitos(f => {
+      const novo = Math.max(f, n);
+      if (EM_CONSTRUCAO) localStorage.setItem(CHAVE, novo);
+      return novo;
+    });
     if (n === TOTAL) setFinal(true);
   }
   return (
@@ -165,6 +190,7 @@ function App() {
           {PASSOS.map((p, i) => <Passo key={i} passo={p} i={i} feitos={feitos} marcar={marcar} />)}
         </ol>
       </main>
+      {EM_CONSTRUCAO && <ModoDeTeste />}
       <AnimatePresence>
         {final && <Final inicio={ensaio === "fim" ? ULTIMA : 0} fechar={() => setFinal(false)} />}
       </AnimatePresence>
