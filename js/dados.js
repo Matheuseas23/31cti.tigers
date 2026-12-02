@@ -10,7 +10,7 @@ const DADOS = {
   // Tarefa 1: SÓ fotos com o Marcio (pedido da turma)
   fotos: [
     { foto: "assets/fotos/tech-week-26.jpg", legenda: "Semana do TI 2026", foco: "50% 60%" },
-    { foto: "assets/fotos/palco.jpg", legenda: "Semana do TI 2026", foco: "50% 58%" },
+    { foto: "assets/fotos/palco.jpg", legenda: "Semana do TI 2026", largo: true },   // largo: quadro deitado, do tamanho de 2 fotos
     { foto: "", legenda: "[foto com o Marcio]" },
     { foto: "", legenda: "[foto com o Marcio]" },
     { foto: "", legenda: "[foto com o Marcio]" },
@@ -24,7 +24,7 @@ const DADOS = {
     { ano: "2º ano", texto: "[uma história que todo mundo lembra]" },
     { ano: "2º ano", texto: "[o maior erro de código da sala]" },
     { ano: "3º ano", texto: "Terceirão & terceirinho" },
-    { ano: "3º ano", texto: "Trote do pijama" },
+    { ano: "3º ano", texto: "Trote do pijama", foto: "assets/fotos/trote-pijama.jpg" },   // foto: (opcional) aparece em cima do texto
     { ano: "3º ano", texto: "Inter 26" },
     { ano: "3º ano", texto: "[o dia em que escolhemos o paraninfo]" }
   ],
@@ -108,6 +108,6 @@ const DADOS = {
   ],
 
   // Final
-  fotoDaTurma: "",          // a turma com o Marcio, ex.: "assets/fotos/turma.jpg"
+  fotoDaTurma: "assets/fotos/turma.jpg",   // a sala inteira com a bandeira dos Tigers
   musica: ""                // ex.: "assets/musica.mp3"
 };

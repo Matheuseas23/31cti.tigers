@@ -95,7 +95,7 @@ function Polaroide({ item, i, abrir }) {
   return (
     <motion.figure
       ref={ref}
-      className="relative"
+      className={`relative ${item.largo ? "col-span-2" : ""}`}
       initial={{ opacity: 0, scale: 0.85 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={aoVer}
@@ -110,7 +110,7 @@ function Polaroide({ item, i, abrir }) {
         whileTap={{ scale: 0.97 }}
         className="block w-full rounded-3xl border border-white/25 bg-white/15 p-2.5 pb-3 shadow-[inset_0_1px_0_rgb(255_255_255/.35),0_14px_34px_rgb(1_10_40/.38)]"
       >
-        <Foto src={item.foto} alt={item.legenda} className="aspect-4/5 w-full rounded-2xl" style={{ objectPosition: item.foco || "center" }} />
+        <Foto src={item.foto} alt={item.legenda} className={`${item.largo ? "aspect-16/10" : "aspect-4/5"} w-full rounded-2xl`} style={{ objectPosition: item.foco || "center" }} />
         <span className="mt-2 block font-pincel text-xl leading-tight">{item.legenda}</span>
       </motion.button>
     </motion.figure>
@@ -130,7 +130,7 @@ function Galeria() {
   }, [aberta]);
   return (
     <>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-8 py-4 md:grid-cols-3 md:gap-x-6">
+      <div className="grid grid-flow-dense grid-cols-2 gap-x-4 gap-y-8 py-4 md:grid-cols-3 md:gap-x-6">
         {DADOS.fotos.map((item, i) => <Polaroide key={i} item={item} i={i} abrir={setAberta} />)}
       </div>
       <AnimatePresence>

@@ -250,7 +250,10 @@ function Pagina({ fechar }) {
               </ol>
               <ul className="relative mx-auto mt-20 grid max-w-3xl gap-4 pl-12 lg:pl-0">
                 {DADOS.historia.filter(h => h.ano === nome).map((h, i) => (
-                  <motion.li key={i} className="rounded-2xl border border-white/25 bg-noite px-6 py-4 text-center text-[1.15em] wrap-anywhere" initial={{ opacity: 0, scale: 0.7, rotate: i % 2 ? 4 : -4 }} whileInView={{ opacity: 1, scale: 1, rotate: 0 }} viewport={{ once: true, amount: 0.6 }} transition={{ ...mola, delay: i * 0.08 }}>{h.texto}</motion.li>
+                  <motion.li key={i} className="rounded-2xl border border-white/25 bg-noite px-6 py-4 text-center text-[1.15em] wrap-anywhere" initial={{ opacity: 0, scale: 0.7, rotate: i % 2 ? 4 : -4 }} whileInView={{ opacity: 1, scale: 1, rotate: 0 }} viewport={{ once: true, amount: 0.6 }} transition={{ ...mola, delay: i * 0.08 }}>
+                    {h.foto && <img src={h.foto} alt={h.texto} loading="lazy" className="mx-auto mb-3 w-full rounded-xl object-cover" />}
+                    {h.texto}
+                  </motion.li>
                 ))}
               </ul>
             </section>
