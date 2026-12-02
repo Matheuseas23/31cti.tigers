@@ -92,7 +92,8 @@ const DADOS = {
     // recado escrito pelo Claude a pedido do próprio Gustavo (02/12/2026)
     { nome: "Gustavo Lima", foto: "assets/fotos/alunos/gustavo.jpg", recado: "Marcio, obrigado por esses três anos! Aprendi com você muito mais do que HTML, CSS e JavaScript: aprendi a não desistir quando o código não roda (e a ouvir um \"Rodou?\" logo depois 😂). Valeu pela paciência com a sala, pelas risadas e por todos os conselhos. Você foi muito mais que um professor, foi um amigo pra turma toda. Vou levar suas aulas comigo pra sempre. Tmj, professor!\nass: Gustavo" },
     { nome: "Pietra", foto: "assets/fotos/alunos/pietra.jpg", recado: "Obrigado pelos seus ensinamentos e didáticas Marcio. Você é um professor muito bom" },
-    { nome: "Brandão", foto: "assets/fotos/alunos/brandao.jpg", recado: "Obrigado pelos ensinamentos e aprendizado Márcio, saiba que levarei todos  os aprendizados para a minha vida. Sentirei saudade de encher o seu saco todos os dias e ficar apertando sua teta kkkkkkkkkkkk. Um abraço Marcinho, que Deus te abençoe sempre🫂 - Brandão" }
+    { nome: "Brandão", foto: "assets/fotos/alunos/brandao.jpg", recado: "Obrigado pelos ensinamentos e aprendizado Márcio, saiba que levarei todos  os aprendizados para a minha vida. Sentirei saudade de encher o seu saco todos os dias e ficar apertando sua teta kkkkkkkkkkkk. Um abraço Marcinho, que Deus te abençoe sempre🫂 - Brandão" },
+    { nome: "Brenno", foto: "assets/fotos/alunos/brenno.jpg", recado: "Márcio, obrigado por todos os momentos, pelos ensinamentos e por fazer parte da minha jornada. Obrigado também pelas conversas, risadas e até pelo churrasco na sua casa! Agora, vamos celebrar juntos o encerramento dessa etapa tão especial. Espero que você tenha muito sucesso e saiba o quanto foi importante para nós. Obrigado por tudo!" }
   ],
 
   // Tarefa 5: a carta. Um item por parágrafo
