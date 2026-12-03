@@ -11,8 +11,8 @@ const DADOS = {
   fotos: [
     { foto: "assets/fotos/tech-week-26.jpg", legenda: "Semana do TI 2026", foco: "50% 60%" },
     { foto: "assets/fotos/palco.jpg", legenda: "Semana do TI 2026", largo: true },   // largo: quadro deitado, do tamanho de 2 fotos
-    { foto: "", legenda: "[foto com o Marcio]" },
-    { foto: "", legenda: "[foto com o Marcio]" },
+    { foto: "assets/fotos/turma-tigers.jpg", legenda: "Foto da turma", largo: true },
+    { foto: "assets/fotos/turma-x.jpg", legenda: "Foto da turma" },
     { foto: "", legenda: "[foto com o Marcio]" },
     { foto: "", legenda: "[foto com o Marcio]" }
   ],
@@ -99,7 +99,8 @@ const DADOS = {
     { nome: "Kauan", foto: "assets/fotos/alunos/kauan.jpg", recado: "Eai, rena de Natal!! Tudo bem? Muito obrigado por esse período que esteve conosco, nos ajudando e ensinando a matéria, que ano que vem você venha ter mais paciência, mais calma, que não se estresse !! Que Deus abençoe você e sua família, fica com Deus Márcio!! Obrigado pelos estresses - brincadeira 😜 🫪. Que você e sua esposa venham ser felizes e que dê tudo certo na sua vida." },
     { nome: "Matheus Novaes", foto: "assets/fotos/alunos/novaes.jpg", recado: "Obrigado por todos os ensinamentos" },
     // Masson = Matheus Masson
-    { nome: "Masson", foto: "assets/fotos/alunos/masson.jpg", recado: "Márcio, eu agradeço muito por todos esses anos tendo aula com você, pude aprender muita coisa e a forma que você ensinava é o que deixava tudo mais fácil. Cada aula foi maravilhosa, tinha dia que a gente brincava, dava risada e se divertia muito, lembro até hoje de  quando você estava cantando uma música de Karaokê e deixou todos chocados de tão Bonito que cantou. Quero dizer que vou sentir muita saudade de você e agradeço muito por cada ensinamento e momentos engraçados." }
+    { nome: "Masson", foto: "assets/fotos/alunos/masson.jpg", recado: "Márcio, eu agradeço muito por todos esses anos tendo aula com você, pude aprender muita coisa e a forma que você ensinava é o que deixava tudo mais fácil. Cada aula foi maravilhosa, tinha dia que a gente brincava, dava risada e se divertia muito, lembro até hoje de  quando você estava cantando uma música de Karaokê e deixou todos chocados de tão Bonito que cantou. Quero dizer que vou sentir muita saudade de você e agradeço muito por cada ensinamento e momentos engraçados." },
+    { nome: "Pedro Henrique", foto: "assets/fotos/alunos/pedro-henrique.jpg", recado: "Professor Marcio, depois de 3 anos aguentando a gente, você merece até um prêmio KKKKK. Foram muitas aulas, trabalhos, códigos que não funcionavam e bugs que eu nem tinha paciência de fazer. Obrigado por todos os ensinamentos e pela paciência! Sentirei falta das suas aulas, mas acho que você vai sentir mais falta da gente (ou não kk). E vê se pega leve no mounjaro, professor!" }
   ],
 
   // Tarefa 5: a carta. Um item por parágrafo
@@ -110,6 +111,6 @@ const DADOS = {
   ],
 
   // Final
-  fotoDaTurma: "assets/fotos/turma.jpg",   // a sala inteira com a bandeira dos Tigers
+  fotoDaTurma: "assets/fotos/turma.jpg",   // a foto principal da turma (na escadaria)
   musica: ""                // ex.: "assets/musica.mp3"
 };
