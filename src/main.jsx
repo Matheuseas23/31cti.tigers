@@ -18,7 +18,7 @@ const ensaio = new URLSearchParams(location.search).get("ensaio");
    Ligado: o progresso fica salvo no aparelho, cada tarefa tem o botão "Pular" e aparece a etiqueta
    "Modo de teste" com "Recomeçar". ANTES DA APRESENTAÇÃO: EM_CONSTRUCAO = false ("tira o modo de construção").
    Desligado, nada é lido nem gravado: o Marcio sempre começa do zero. */
-const EM_CONSTRUCAO = false;   // desligado em 03/12/2026 para o jantar de formatura
+const EM_CONSTRUCAO = true;
 const CHAVE = "atividade-31cti-feitos";
 const salvo = EM_CONSTRUCAO ? Math.min(Number(localStorage.getItem(CHAVE)) || 0, TOTAL) : 0;
 const inicial = ensaio === "fim" ? TOTAL : ensaio !== null ? Math.min(Number(ensaio) || 0, TOTAL) : salvo;
