@@ -13,8 +13,8 @@ const DADOS = {
     { foto: "assets/fotos/palco.jpg", legenda: "Semana do TI 2026", largo: true },   // largo: quadro deitado, do tamanho de 2 fotos
     { foto: "assets/fotos/turma-tigers.jpg", legenda: "Foto da turma", largo: true },
     { foto: "assets/fotos/turma-x.jpg", legenda: "Foto da turma" },
-    { foto: "", legenda: "[foto com o Marcio]" },
-    { foto: "", legenda: "[foto com o Marcio]" }
+    { foto: "assets/fotos/inter-trio.jpg", legenda: "Inter 26", largo: true },
+    { foto: "assets/fotos/inter-selfie.jpg", legenda: "Inter 26", foco: "62% 50%" }
   ],
 
   // Tarefa 2: a história, em formato de "git log"
@@ -25,7 +25,7 @@ const DADOS = {
     { ano: "2º ano", texto: "[o maior erro de código da sala]" },
     { ano: "3º ano", texto: "Terceirão & terceirinho" },
     { ano: "3º ano", texto: "Trote do pijama", foto: "assets/fotos/trote-pijama.jpg" },   // foto: (opcional) aparece em cima do texto
-    { ano: "3º ano", texto: "Inter 26" },
+    { ano: "3º ano", texto: "Inter 26", foto: "assets/fotos/inter-arquibancada.jpg" },
     { ano: "3º ano", texto: "[o dia em que escolhemos o paraninfo]" }
   ],
 
