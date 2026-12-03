@@ -1,4 +1,4 @@
-// Atividade final | 31CTI Tigers
+// Atividade final | 31C TIGERS
 // Ensaio: ?ensaio=3 marca os 3 primeiros passos; ?ensaio=6 toca o final; ?ensaio=fim abre a última tela.
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -185,7 +185,7 @@ function App() {
       <Barra feitos={feitos} />
       <main className="mx-auto w-[min(900px,100%-2rem)] pt-8 pb-24 md:pt-14">
         <motion.h1 className="font-titulo text-[clamp(2.6rem,8vw,4.8rem)] leading-none uppercase" initial={{ opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }} transition={{ ...mola, delay: 0.25 }}>Atividade final</motion.h1>
-        <p className="mt-3 max-w-[36em]">31CTI Tigers. Desta vez, quem passa a atividade é a turma. Faça cada passo, na ordem. Quando terminar, ele é marcado sozinho.</p>
+        <p className="mt-3 max-w-[36em]">31C TIGERS. Desta vez, quem passa a atividade é a turma. Faça cada passo, na ordem. Quando terminar, ele é marcado sozinho.</p>
         <ol className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4">
           {PASSOS.map((p, i) => <Passo key={i} passo={p} i={i} feitos={feitos} marcar={marcar} />)}
         </ol>

@@ -426,7 +426,7 @@ export function Intro({ acabar }) {
     };
   }, []);
   return (
-    <motion.div role="img" aria-label="31CTI Tigers" className="fixed inset-0 z-60 bg-[#00142f]" exit={{ opacity: 0, scale: 1.08 }} transition={{ duration: 0.7, ease: "easeInOut" }}>
+    <motion.div role="img" aria-label="31C TIGERS" className="fixed inset-0 z-60 bg-[#00142f]" exit={{ opacity: 0, scale: 1.08 }} transition={{ duration: 0.7, ease: "easeInOut" }}>
       <canvas ref={ref} className="size-full" />
     </motion.div>
   );

@@ -260,7 +260,7 @@ function Pagina({ fechar }) {
           ))}
         </div>
         <footer className="grid justify-items-center gap-6 pt-28 text-center">
-          <motion.p className="font-titulo text-[clamp(2.4rem,8vw,6.5rem)] leading-none uppercase" initial={{ opacity: 0, scale: 0.6 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={mola}>HEAD → 31CTI Tigers</motion.p>
+          <motion.p className="font-titulo text-[clamp(2.4rem,8vw,6.5rem)] leading-none uppercase" initial={{ opacity: 0, scale: 0.6 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={mola}>HEAD → 31C TIGERS</motion.p>
           <Botao onClick={fechar}>Voltar para a atividade</Botao>
         </footer>
       </div>

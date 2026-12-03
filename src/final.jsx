@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { Botao, Foto, mola } from "./pecas.jsx";
 
 const LOG = [
-  "Clonando turma_31cti...",
+  "Clonando turma_31c...",
   "Instalando 3 anos de aulas...",
   "Conferindo: rodou? rodou.",
   "0 erros. Muitas memórias.",
@@ -97,7 +97,7 @@ function Cena({ nome, fechar, parado }) {
   if (nome === "memoria") return <Frase pequena="Hoje rotina," grande="amanhã memória" />;
   if (nome === "foto") return (
     <motion.div initial={{ scale: 1.15, rotate: 3 }} animate={{ scale: 1, rotate: -1 }} transition={{ duration: parado ? 0 : 6, ease: "easeOut" }}>
-      <Foto src={DADOS.fotoDaTurma} alt="Foto da turma 31CTI" vazio="[foto da turma com o Marcio]" className="h-[min(70vh,700px)] w-[min(1050px,90vw)] border-[10px] border-solid border-white shadow-2xl" />
+      <Foto src={DADOS.fotoDaTurma} alt="Foto da turma 31C" vazio="[foto da turma com o Marcio]" className="h-[min(70vh,700px)] w-[min(1050px,90vw)] border-[10px] border-solid border-white shadow-2xl" />
     </motion.div>
   );
   if (nome === "recado") return (
@@ -123,11 +123,11 @@ function Cena({ nome, fechar, parado }) {
   );
   return (
     <div className="grid justify-items-center text-center">
-      <motion.img src="assets/logo-tigers.png" alt="Logo da turma 31CTI Tigers" width="512" height="512" className="mb-5 h-auto w-[clamp(110px,16vw,180px)]"
+      <motion.img src="assets/logo-tigers.png" alt="Logo da turma 31C TIGERS" width="512" height="512" className="mb-5 h-auto w-[clamp(110px,16vw,180px)]"
         initial={{ scale: 0, rotate: -120 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 90, damping: 11 }} />
       <Frase pequena="obrigado," grande="professor" />
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}>
-        <p className="mt-5 text-[clamp(1.1rem,2.6vw,1.6rem)] font-bold [text-shadow:0_1px_8px_rgb(3_23_58/.55)]">31CTI Tigers, formandos 2026</p>
+        <p className="mt-5 text-[clamp(1.1rem,2.6vw,1.6rem)] font-bold [text-shadow:0_1px_8px_rgb(3_23_58/.55)]">31C TIGERS, formandos 2026</p>
         <Botao className="mt-7" onClick={fechar}>Voltar para a atividade</Botao>
       </motion.div>
     </div>
@@ -163,7 +163,7 @@ export function Final({ inicio = 0, fechar }) {
   }, []);
 
   useEffect(() => {
-    if (nome === "obrigado") console.log("%cProfessor, sabíamos que o senhor ia abrir o F12. Obrigado por tudo. 31CTI Tigers", "font-size:18px;font-weight:bold;color:#4b87d5");
+    if (nome === "obrigado") console.log("%cProfessor, sabíamos que o senhor ia abrir o F12. Obrigado por tudo. 31C TIGERS", "font-size:18px;font-weight:bold;color:#4b87d5");
   }, [nome]);
 
   const azul = nome !== "log";

@@ -19,14 +19,10 @@ const DADOS = {
 
   // Tarefa 2: a história, em formato de "git log"
   historia: [
-    { ano: "1º ano", texto: "[o primeiro dia e a primeira aula com ele]" },
-    { ano: "1º ano", texto: "[o primeiro site que a turma fez]" },
-    { ano: "2º ano", texto: "[uma história que todo mundo lembra]" },
-    { ano: "2º ano", texto: "[o maior erro de código da sala]" },
+    // ano: "1º ano", "2º ano" ou "3º ano". As histórias do 1º/2º ano e do paraninfo foram tiradas (03/12, decisão do Matheus)
     { ano: "3º ano", texto: "Terceirão & terceirinho" },
     { ano: "3º ano", texto: "Trote do pijama", foto: "assets/fotos/trote-pijama.jpg" },   // foto: (opcional) aparece em cima do texto
-    { ano: "3º ano", texto: "Inter 26", foto: "assets/fotos/inter-arquibancada.jpg" },
-    { ano: "3º ano", texto: "[o dia em que escolhemos o paraninfo]" }
+    { ano: "3º ano", texto: "Inter 26", foto: "assets/fotos/inter-arquibancada.jpg" }
   ],
 
   // Linha do tempo (abre com o git log): sites ao vivo. rola: true = dá para clicar no card e rolar o site.
@@ -118,17 +114,19 @@ const DADOS = {
     "Thiago Tivium", "Victoria Duque", "Vitor Garcia"
   ],
 
-  // Tarefa 5: a carta. Um item por parágrafo
+  // Tarefa 5: a carta. Um item por parágrafo.
+  // Escrita pelo Claude a pedido do Matheus, juntando o que os recados repetem (03/12/2026).
   carta: [
-    "[A carta da turma entra aqui.]",
-    "[Segundo parágrafo.]",
-    "[Último parágrafo.]"
+    "Marcio,",
+    "Foram três anos de aulas, trabalhos, provas (inclusive aquela prova escrita do primeiro ano), códigos que não rodavam e um \"Rodou?\" logo em seguida. A gente brincou, exagerou e levou bronca, e quase sempre merecia. Mas depois de cada bronca vinha a sua risada, e é disso que a gente mais vai lembrar.",
+    "Você ensinou muito mais do que HTML, CSS e JavaScript. Ensinou a não desistir quando o código quebra, despertou em muita gente a paixão pelo TI e foi, ao mesmo tempo, professor, conselheiro e amigo. Teve conversa, fofoca, um karaokê que deixou todo mundo de boca aberta e até churrasco na sua casa.",
+    "Obrigado pela paciência (a gente sabe que precisou de muita), por acreditar na turma e por aceitar ser o nosso paraninfo. Que Deus abençoe você e sua família sempre.",
+    "Com carinho, 31C TIGERS 🐯"
   ],
 
   // Final
   fotoDaTurma: "assets/fotos/turma.jpg",   // a foto principal da turma (na escadaria)
-  // recado da sala toda: escrito pelo Claude a pedido do Matheus, juntando o que os recados repetem (03/12/2026)
-  // aparece no final, depois da foto e antes dos créditos. Parágrafos separados por linha em branco.
-  recadoDaTurma: "Marcio,\n\nForam três anos de aulas, trabalhos, provas (inclusive aquela prova escrita do primeiro ano), códigos que não rodavam e um \"Rodou?\" logo em seguida. A gente brincou, exagerou e levou bronca, e quase sempre merecia. Mas depois de cada bronca vinha a sua risada, e é disso que a gente mais vai lembrar.\n\nVocê ensinou muito mais do que HTML, CSS e JavaScript. Ensinou a não desistir quando o código quebra, despertou em muita gente a paixão pelo TI e foi, ao mesmo tempo, professor, conselheiro e amigo. Teve conversa, fofoca, um karaokê que deixou todo mundo de boca aberta e até churrasco na sua casa.\n\nObrigado pela paciência (a gente sabe que precisou de muita), por acreditar na turma e por aceitar ser o nosso paraninfo. Que Deus abençoe você e sua família sempre.\n\nCom carinho,\n31CTI Tigers 🐯",
+  // recadoDaTurma: "texto" (opcional) = cena de recado no final, entre a foto e os créditos. Parágrafos separados por linha em branco.
+  // Tirado em 03/12: o texto virou a carta da tarefa 5, e repetir no final ficaria igual.
   musica: ""                // ex.: "assets/musica.mp3"
 };
