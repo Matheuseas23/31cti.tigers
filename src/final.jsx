@@ -43,8 +43,8 @@ function Frase({ pequena, grande }) {
   );
 }
 
-/* Toque de chamada feito no navegador (sem arquivo de som): o "trrrim-trrrim" clássico de telefone.
-   Cada "trrrim" é um tremido rápido entre dois tons agudos (como a campainha batendo); dois trrrins e uma pausa. */
+/* Toque de chamada feito no navegador (sem arquivo de som): um arpejo curto que repete.
+   (03/12: o Matheus testou o "trrrim-trrrim" de telefone antigo, não gostou e pediu este de volta.) */
 function useToque(ligado) {
   useEffect(() => {
     if (!ligado) return;
@@ -52,24 +52,18 @@ function useToque(ligado) {
     if (!Ctx) return;
     const ctx = new Ctx();
     ctx.resume?.().catch(() => {});
-    const trrrim = inicio => {
-      // ~0,9 s de tremido: o martelinho bate 40 vezes por segundo, alternando entre os dois sinos (1300 e 1650 Hz)
-      [1300, 1650].forEach((f, sino) => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "square"; o.frequency.value = f;
-        g.gain.setValueAtTime(0, inicio);
-        for (let k = 0, t = inicio; t < inicio + 0.9; k++, t += 0.025) {
-          if (k % 2 !== sino) continue;
-          g.gain.setValueAtTime(0.06, t);
-          g.gain.exponentialRampToValueAtTime(0.004, t + 0.024);
-          g.gain.setValueAtTime(0, t + 0.0245);
-        }
-        o.connect(g).connect(ctx.destination); o.start(inicio); o.stop(inicio + 0.95);
+    const notas = [659.25, 830.61, 987.77, 1318.51, 987.77, 1318.51];
+    const tocar = () => {
+      const t0 = ctx.currentTime + 0.05;
+      notas.forEach((f, i) => {
+        const t = t0 + i * 0.13, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+        o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.45);
       });
     };
-    const tocar = () => { const t0 = ctx.currentTime + 0.05; trrrim(t0); trrrim(t0 + 1.2); };
     tocar();
-    const id = setInterval(tocar, 3600);
+    const id = setInterval(tocar, 2300);
     return () => { clearInterval(id); ctx.close?.(); };
   }, [ligado]);
 }
