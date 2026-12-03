@@ -210,11 +210,11 @@ function Quiz({ feito, concluir }) {
 /* 4. Recados: entram dos lados */
 function Mural() {
   return (
-    <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+    <div className="columns-1 gap-5 sm:columns-2">
       {DADOS.alunos.map((a, i) => (
         <motion.article
           key={i}
-          className={`vidro mb-4 break-inside-avoid p-4 ${a.destaque ? "vidro-destaque" : ""}`}
+          className={`vidro mb-5 break-inside-avoid p-5 ${a.destaque ? "vidro-destaque" : ""}`}
           initial={{ opacity: 0, y: 50, rotate: i % 2 ? 3 : -3 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }}
           viewport={aoVer} transition={{ ...mola, delay: (i % 3) * 0.08 }} whileHover={{ y: -6 }}
         >
@@ -222,10 +222,10 @@ function Mural() {
             <Foto src={a.foto} alt="" className="size-16 shrink-0 rounded-full" />
             <div className="min-w-0">
               <h3 className="leading-tight font-bold wrap-anywhere">{a.nome}</h3>
-              {a.destaque && <p className="mt-1 w-fit rounded-full bg-white px-3 py-0.5 text-sm font-bold text-royal">{a.destaque}</p>}
+              {a.destaque && <p className="mt-1 w-fit rounded-full bg-white px-3 py-0.5 text-sm font-bold whitespace-nowrap text-royal">{a.destaque}</p>}
             </div>
           </div>
-          <p className="mt-2 whitespace-pre-line wrap-anywhere">{a.recado}</p>
+          <p className="mt-3 whitespace-pre-line wrap-break-word">{a.recado}</p>
         </motion.article>
       ))}
     </div>
