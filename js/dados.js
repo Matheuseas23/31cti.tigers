@@ -8,13 +8,18 @@
 const DADOS = {
 
   // Tarefa 1: SÓ fotos com o Marcio (pedido da turma)
+  // largo: quadro deitado, do tamanho de 2 fotos. inteiro: a largura toda da galeria. foco: parte da foto que aparece no corte.
+  // As 3 fotos de 03/12 (marcio-sala, inter-faixa, inter-selfie-2) eram prints do Instagram: ganharam um pouco de nitidez.
   fotos: [
+    { foto: "assets/fotos/marcio-sala.jpg", legenda: "", inteiro: true, foco: "40% 30%" },   // a única foto só do Marcio: abre a galeria
     { foto: "assets/fotos/aleatoria-laboratorio.jpg", legenda: "" },   // foto aleatória: sem legenda (pedido do Matheus)
     { foto: "assets/fotos/palco.jpg", legenda: "Semana do TI 2026", largo: true },   // largo: quadro deitado, do tamanho de 2 fotos
     { foto: "assets/fotos/turma-tigers.jpg", legenda: "Foto da turma", largo: true },
     { foto: "assets/fotos/turma-x.jpg", legenda: "Foto da turma" },
     { foto: "assets/fotos/trote-pijama.jpg", legenda: "Trote do pijama", largo: true },   // veio da linha do tempo (03/12)
     { foto: "assets/fotos/inter-arquibancada.jpg", legenda: "Inter 26" },                  // veio da linha do tempo (03/12)
+    { foto: "assets/fotos/inter-faixa.jpg", legenda: "Inter 26" },
+    { foto: "assets/fotos/inter-selfie-2.jpg", legenda: "Inter 26", largo: true },
     { foto: "assets/fotos/inter-trio.jpg", legenda: "Inter 26", largo: true },
     { foto: "assets/fotos/inter-selfie.jpg", legenda: "Inter 26", foco: "62% 50%" }
   ],
@@ -133,5 +138,8 @@ const DADOS = {
   fotoDaTurma: "assets/fotos/turma.jpg",   // a foto principal da turma (na escadaria)
   // recadoDaTurma: "texto" (opcional) = cena de recado no final, entre a foto e os créditos. Parágrafos separados por linha em branco.
   // Tirado em 03/12: o texto virou a carta da tarefa 5, e repetir no final ficaria igual.
+  // Créditos: primeiro "Site desenvolvido por: <autor>", some de leve, e os nomes sobem com o título em cima.
+  // comando: linha pequena estilo terminal em cima do título ("" para não mostrar).
+  creditos: { autor: "Matheus Garcia", comando: "git shortlog -sn turma_31c", titulo: "Contribuidores" },
   musica: ""                // ex.: "assets/musica.mp3"
 };

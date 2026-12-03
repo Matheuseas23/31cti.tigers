@@ -95,7 +95,7 @@ function Polaroide({ item, i, abrir }) {
   return (
     <motion.figure
       ref={ref}
-      className={`relative ${item.largo ? "col-span-2" : ""}`}
+      className={`relative ${item.inteiro ? "col-span-2 md:col-span-3" : item.largo ? "col-span-2" : ""}`}
       initial={{ opacity: 0, scale: 0.85 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={aoVer}
@@ -110,7 +110,7 @@ function Polaroide({ item, i, abrir }) {
         whileTap={{ scale: 0.97 }}
         className="block w-full rounded-3xl border border-white/25 bg-white/15 p-2.5 pb-3 shadow-[inset_0_1px_0_rgb(255_255_255/.35),0_14px_34px_rgb(1_10_40/.38)]"
       >
-        <Foto src={item.foto} alt={item.legenda || "Foto da turma 31C"} className={`${item.largo ? "aspect-16/10" : "aspect-4/5"} w-full rounded-2xl`} style={{ objectPosition: item.foco || "center" }} />
+        <Foto src={item.foto} alt={item.legenda || "Foto da turma 31C"} className={`${item.inteiro || item.largo ? "aspect-16/10" : "aspect-4/5"} w-full rounded-2xl`} style={{ objectPosition: item.foco || "center" }} />
         <span className="mt-2 block font-pincel text-xl leading-tight">{item.legenda || " "}</span>
       </motion.button>
     </motion.figure>
