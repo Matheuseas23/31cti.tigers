@@ -83,7 +83,7 @@ const DADOS = {
     { frase: "Atualiza a página", certa: "professor" },
     { frase: "Meus queridos!", certa: "professor" },
     { frase: "Vale nota?", certa: "turma" },
-    { frase: "Deu erro!", certa: "professor" },
+    { frase: "Deu erro!", certa: "turma" },   // corrigido pelo Matheus (03/12): quem fala é a turma
     { frase: "Libera mais cedo!", certa: "turma" }
   ],
 
