@@ -143,5 +143,6 @@ const DADOS = {
   // Créditos: primeiro "Site desenvolvido por: <autor>", some de leve, e os nomes sobem com o título em cima.
   // comando: linha pequena estilo terminal em cima do título ("" para não mostrar).
   creditos: { autor: "Matheus Garcia", comando: "", titulo: "Elenco principal" },   // título escolhido pelo Matheus (03/12)
+  toque: "assets/toque.m4a",   // toque da chamada ("Standard Ring", arquivo que o Matheus mandou). "" = toque feito no navegador
   musica: ""                // ex.: "assets/musica.mp3"
 };
