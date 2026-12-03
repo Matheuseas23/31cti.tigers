@@ -43,7 +43,8 @@ function Frase({ pequena, grande }) {
   );
 }
 
-/* Toque de chamada feito no navegador (sem arquivo de som): um arpejo curto que repete */
+/* Toque de chamada feito no navegador (sem arquivo de som): o "trrrim-trrrim" clássico de telefone.
+   Cada "trrrim" é um tremido rápido entre dois tons agudos (como a campainha batendo); dois trrrins e uma pausa. */
 function useToque(ligado) {
   useEffect(() => {
     if (!ligado) return;
@@ -51,25 +52,31 @@ function useToque(ligado) {
     if (!Ctx) return;
     const ctx = new Ctx();
     ctx.resume?.().catch(() => {});
-    const notas = [659.25, 830.61, 987.77, 1318.51, 987.77, 1318.51];
-    const tocar = () => {
-      const t0 = ctx.currentTime + 0.05;
-      notas.forEach((f, i) => {
-        const t = t0 + i * 0.13, o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "triangle"; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-        o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.45);
+    const trrrim = inicio => {
+      // ~0,9 s de tremido: o martelinho bate 40 vezes por segundo, alternando entre os dois sinos (1300 e 1650 Hz)
+      [1300, 1650].forEach((f, sino) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "square"; o.frequency.value = f;
+        g.gain.setValueAtTime(0, inicio);
+        for (let k = 0, t = inicio; t < inicio + 0.9; k++, t += 0.025) {
+          if (k % 2 !== sino) continue;
+          g.gain.setValueAtTime(0.06, t);
+          g.gain.exponentialRampToValueAtTime(0.004, t + 0.024);
+          g.gain.setValueAtTime(0, t + 0.0245);
+        }
+        o.connect(g).connect(ctx.destination); o.start(inicio); o.stop(inicio + 0.95);
       });
     };
+    const tocar = () => { const t0 = ctx.currentTime + 0.05; trrrim(t0); trrrim(t0 + 1.2); };
     tocar();
-    const id = setInterval(tocar, 2300);
+    const id = setInterval(tocar, 3600);
     return () => { clearInterval(id); ctx.close?.(); };
   }, [ligado]);
 }
 
 const ICONE_FONE = "M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z";
 
-/* Tela de chamada recebida, em tela cheia: "Formatura TIGERS" ligando. Atender ou recusar, os dois seguem. */
+/* Tela de chamada recebida, em tela cheia: "Formatura 🎓" ligando. Atender ou recusar, os dois seguem. */
 function Chamada({ avancar, parado }) {
   const [estado, setEstado] = useState("tocando"); // tocando | atendeu | recusou
   useToque(estado === "tocando");
@@ -94,7 +101,7 @@ function Chamada({ avancar, parado }) {
     <div className="absolute inset-0 overflow-hidden bg-noite">
       <img src={DADOS.fotoDaTurma} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-110 object-cover blur-2xl brightness-50" />
       <div className="absolute inset-0 bg-linear-to-b from-black/40 via-noite/30 to-black/80" />
-      <div className="relative grid h-full grid-rows-[auto_1fr_auto] justify-items-center px-6 py-[7vh] text-center">
+      <div className="relative grid h-full grid-rows-[auto_1fr_auto] justify-items-center px-6 pt-[7vh] pb-24 text-center sm:pb-[7vh]">
         <p className="rounded-full bg-white/15 px-5 py-1.5 text-[clamp(1rem,2vh,1.25rem)] font-bold backdrop-blur">
           {estado === "atendeu" ? "Chamada em andamento" : estado === "recusou" ? "Chamada recusada" : "Chamada recebida"}
         </p>
@@ -106,7 +113,7 @@ function Chamada({ avancar, parado }) {
             ))}
             <img src="assets/logo-tigers.png" alt="Logo da turma 31C TIGERS" width="512" height="512" className="relative size-[clamp(8rem,22vh,13rem)] rounded-full bg-noite object-contain p-3 ring-4 ring-white/80" />
           </div>
-          <h2 className="font-titulo text-[clamp(2.6rem,9vh,6rem)] leading-none uppercase [text-shadow:0_4px_20px_rgb(0_0_0/.5)]">Formatura TIGERS</h2>
+          <h2 className="font-titulo text-[clamp(2.4rem,min(9vh,14vw),6rem)] leading-none whitespace-nowrap uppercase [text-shadow:0_4px_20px_rgb(0_0_0/.5)]">Formatura <span className="font-sans normal-case">🎓</span></h2>
           <p className="text-[clamp(1.1rem,2.6vh,1.6rem)] text-white/85">
             {estado === "atendeu" ? "00:01" : estado === "recusou" ? "Não dá pra recusar a formatura 😄" : <>chamando<motion.span animate={parado ? {} : { opacity: [0, 1, 0] }} transition={{ duration: 1.4, repeat: Infinity }}>...</motion.span></>}
           </p>
