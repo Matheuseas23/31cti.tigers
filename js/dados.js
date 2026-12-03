@@ -140,6 +140,6 @@ const DADOS = {
   // Tirado em 03/12: o texto virou a carta da tarefa 5, e repetir no final ficaria igual.
   // Créditos: primeiro "Site desenvolvido por: <autor>", some de leve, e os nomes sobem com o título em cima.
   // comando: linha pequena estilo terminal em cima do título ("" para não mostrar).
-  creditos: { autor: "Matheus Garcia", comando: "git shortlog -sn turma_31c", titulo: "Contribuidores" },
+  creditos: { autor: "Matheus Garcia", comando: "", titulo: "Elenco principal" },   // título escolhido pelo Matheus (03/12)
   musica: ""                // ex.: "assets/musica.mp3"
 };
