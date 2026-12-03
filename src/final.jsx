@@ -21,9 +21,10 @@ const CENAS = [
   { nome: "log", s: 6 },
   { nome: "tempo", s: 4.4 },
   { nome: "memoria", s: 4.6 },
+  // logo depois do "amanhã memória", a formatura liga; ao atender, aparece a foto da turma (03/12, pedido do Matheus)
+  { nome: "chamada", s: 40 },   // fica tocando até ele atender ou recusar (se ninguém tocar, segue sozinho em 40 s)
   { nome: "foto", s: 6.5 },
   ...(RECADO.length ? [{ nome: "recado", s: TEMPO_RECADO }] : []),
-  { nome: "chamada", s: 40 },   // fica tocando até ele atender ou recusar (se ninguém tocar, segue sozinho em 40 s)
   { nome: "autor", s: 5.5 },
   { nome: "creditos", s: TEMPO_CREDITOS },
   { nome: "obrigado", s: 0 }

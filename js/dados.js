@@ -131,7 +131,7 @@ const DADOS = {
   carta: [
     "Marcio,",
     "Foram três anos de aulas, trabalhos, provas (inclusive aquela prova escrita do primeiro ano), códigos que não rodavam e um \"Rodou?\" logo em seguida. A gente brincou, exagerou e levou bronca, e quase sempre merecia. Mas depois de cada bronca vinha a sua risada, e é disso que a gente mais vai lembrar.",
-    "Você ensinou muito mais do que HTML, CSS e JavaScript. Ensinou a não desistir quando o código quebra, despertou em muita gente a paixão pelo TI e foi, ao mesmo tempo, professor, conselheiro e amigo. Teve conversa, fofoca, um karaokê que deixou todo mundo de boca aberta e até churrasco na sua casa.",
+    "Você ensinou muito mais do que HTML, CSS e JavaScript. Ensinou a não desistir quando o código quebra, despertou em muita gente a paixão pelo TI e foi, ao mesmo tempo, professor, conselheiro e amigo. Teve conversa, fofoca e um karaokê que deixou todo mundo de boca aberta.",
     "Obrigado pela paciência (a gente sabe que precisou de muita), por acreditar na turma e por aceitar ser o nosso paraninfo. Que Deus abençoe você e sua família sempre.",
     "Com carinho, 31C TIGERS 🐯"
   ],
