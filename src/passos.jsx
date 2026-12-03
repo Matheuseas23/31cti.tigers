@@ -104,14 +104,14 @@ function Polaroide({ item, i, abrir }) {
       <motion.button
         type="button"
         onClick={() => abrir(item)}
-        aria-label={`Ampliar foto: ${item.legenda}`}
+        aria-label={item.legenda ? `Ampliar foto: ${item.legenda}` : "Ampliar foto da turma"}
         style={{ rotate: giro, y: altura }}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.97 }}
         className="block w-full rounded-3xl border border-white/25 bg-white/15 p-2.5 pb-3 shadow-[inset_0_1px_0_rgb(255_255_255/.35),0_14px_34px_rgb(1_10_40/.38)]"
       >
-        <Foto src={item.foto} alt={item.legenda} className={`${item.largo ? "aspect-16/10" : "aspect-4/5"} w-full rounded-2xl`} style={{ objectPosition: item.foco || "center" }} />
-        <span className="mt-2 block font-pincel text-xl leading-tight">{item.legenda}</span>
+        <Foto src={item.foto} alt={item.legenda || "Foto da turma 31CTI"} className={`${item.largo ? "aspect-16/10" : "aspect-4/5"} w-full rounded-2xl`} style={{ objectPosition: item.foco || "center" }} />
+        <span className="mt-2 block font-pincel text-xl leading-tight">{item.legenda || " "}</span>
       </motion.button>
     </motion.figure>
   );
@@ -136,13 +136,13 @@ function Galeria() {
       <AnimatePresence>
         {aberta && (
           <motion.div
-            role="dialog" aria-modal="true" aria-label={aberta.legenda}
+            role="dialog" aria-modal="true" aria-label={aberta.legenda || "Foto da turma"}
             className="fixed inset-0 z-40 grid place-items-center bg-noite/90 p-4"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => setAberta(null)}
           >
             <motion.figure className="vidro-fosco p-3" initial={{ scale: 0.8, rotate: -4 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0.9 }} transition={mola}>
-              <Foto src={aberta.foto} alt={aberta.legenda} className="h-[min(72vh,900px)] max-w-[88vw] min-w-60 rounded-2xl object-contain" />
+              <Foto src={aberta.foto} alt={aberta.legenda || "Foto da turma 31CTI"}className="h-[min(72vh,900px)] max-w-[88vw] min-w-60 rounded-2xl object-contain" />
               <figcaption className="flex items-center justify-between gap-4 pt-2">
                 <span className="font-pincel text-2xl">{aberta.legenda}</span>
                 <button ref={fechar} type="button" className="min-h-11 rounded-full bg-white px-5 font-bold text-royal">Fechar</button>

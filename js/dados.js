@@ -9,7 +9,7 @@ const DADOS = {
 
   // Tarefa 1: SÓ fotos com o Marcio (pedido da turma)
   fotos: [
-    { foto: "assets/fotos/tech-week-26.jpg", legenda: "Semana do TI 2026", foco: "50% 60%" },
+    { foto: "assets/fotos/aleatoria-laboratorio.jpg", legenda: "" },   // foto aleatória: sem legenda (pedido do Matheus)
     { foto: "assets/fotos/palco.jpg", legenda: "Semana do TI 2026", largo: true },   // largo: quadro deitado, do tamanho de 2 fotos
     { foto: "assets/fotos/turma-tigers.jpg", legenda: "Foto da turma", largo: true },
     { foto: "assets/fotos/turma-x.jpg", legenda: "Foto da turma" },
