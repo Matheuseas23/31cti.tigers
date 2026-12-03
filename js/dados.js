@@ -19,10 +19,13 @@ const DADOS = {
 
   // Tarefa 2: a história, em formato de "git log"
   historia: [
-    // ano: "1º ano", "2º ano" ou "3º ano". As histórias do 1º/2º ano e do paraninfo foram tiradas (03/12, decisão do Matheus)
+    // ano: "1º ano", "2º ano" ou "3º ano". titulo: (opcional) etiqueta pequena em cima. destaque: true = card num azul mais claro.
+    // As histórias do 1º ano e do paraninfo foram tiradas (03/12, decisão do Matheus)
+    { ano: "2º ano", titulo: "A história que todo mundo lembra", texto: "Correções Anti IA do Márcio e o Figma do Cristiano", destaque: true },
     { ano: "3º ano", texto: "Terceirão & terceirinho" },
     { ano: "3º ano", texto: "Trote do pijama", foto: "assets/fotos/trote-pijama.jpg" },   // foto: (opcional) aparece em cima do texto
-    { ano: "3º ano", texto: "Inter 26", foto: "assets/fotos/inter-arquibancada.jpg" }
+    { ano: "3º ano", texto: "Inter 26", foto: "assets/fotos/inter-arquibancada.jpg" },
+    { ano: "3º ano", titulo: "O maior erro de código da sala", texto: "A banca do TCC, quando a maioria dos servidores dos grupos parou de funcionar" }
   ],
 
   // Linha do tempo (abre com o git log): sites ao vivo. rola: true = dá para clicar no card e rolar o site.
