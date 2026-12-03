@@ -13,6 +13,8 @@ const DADOS = {
     { foto: "assets/fotos/palco.jpg", legenda: "Semana do TI 2026", largo: true },   // largo: quadro deitado, do tamanho de 2 fotos
     { foto: "assets/fotos/turma-tigers.jpg", legenda: "Foto da turma", largo: true },
     { foto: "assets/fotos/turma-x.jpg", legenda: "Foto da turma" },
+    { foto: "assets/fotos/trote-pijama.jpg", legenda: "Trote do pijama", largo: true },   // veio da linha do tempo (03/12)
+    { foto: "assets/fotos/inter-arquibancada.jpg", legenda: "Inter 26" },                  // veio da linha do tempo (03/12)
     { foto: "assets/fotos/inter-trio.jpg", legenda: "Inter 26", largo: true },
     { foto: "assets/fotos/inter-selfie.jpg", legenda: "Inter 26", foco: "62% 50%" }
   ],
@@ -20,11 +22,10 @@ const DADOS = {
   // Tarefa 2: a história, em formato de "git log"
   historia: [
     // ano: "1º ano", "2º ano" ou "3º ano". titulo: (opcional) etiqueta pequena em cima. destaque: true = card num azul mais claro.
-    // As histórias do 1º ano e do paraninfo foram tiradas (03/12, decisão do Matheus)
+    // foto: (opcional) aparece em cima do texto.
+    // Tiradas em 03/12 (decisão do Matheus): 1º ano, paraninfo, "Terceirão & terceirinho" (excluído),
+    // "Trote do pijama" e "Inter 26" (as fotos foram para a galeria).
     { ano: "2º ano", titulo: "A história que todo mundo lembra", texto: "Correções Anti IA do Márcio e o Figma do Cristiano", destaque: true },
-    { ano: "3º ano", texto: "Terceirão & terceirinho" },
-    { ano: "3º ano", texto: "Trote do pijama", foto: "assets/fotos/trote-pijama.jpg" },   // foto: (opcional) aparece em cima do texto
-    { ano: "3º ano", texto: "Inter 26", foto: "assets/fotos/inter-arquibancada.jpg" },
     // depoisDoTcc: true = aparece logo depois dos TCCs, antes do último projeto (Minhas Músicas)
     { ano: "3º ano", titulo: "O maior erro de código da sala", texto: "A banca do TCC, quando a maioria dos servidores dos grupos parou de funcionar", depoisDoTcc: true }
   ],
