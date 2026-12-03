@@ -61,50 +61,55 @@ function useToque(ligado) {
 }
 // arpejo curto que repete (03/12: ele testou um "trrrim-trrrim" de telefone antigo e não gostou). Devolve a função de parar.
 function arpejo() {
-  {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    ctx.resume?.().catch(() => {});
-    const notas = [659.25, 830.61, 987.77, 1318.51, 987.77, 1318.51];
-    const tocar = () => {
-      const t0 = ctx.currentTime + 0.05;
-      notas.forEach((f, i) => {
-        const t = t0 + i * 0.13, o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "triangle"; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-        o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.45);
-      });
-    };
-    tocar();
-    const id = setInterval(tocar, 2300);
-    return () => { clearInterval(id); ctx.close?.(); };
-  }
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  const ctx = new Ctx();
+  ctx.resume?.().catch(() => {});
+  const notas = [659.25, 830.61, 987.77, 1318.51, 987.77, 1318.51];
+  const tocar = () => {
+    const t0 = ctx.currentTime + 0.05;
+    notas.forEach((f, i) => {
+      const t = t0 + i * 0.13, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.45);
+    });
+  };
+  tocar();
+  const id = setInterval(tocar, 2300);
+  return () => { clearInterval(id); ctx.close?.(); };
 }
 
 const ICONE_FONE = "M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z";
 
-/* Tela de chamada recebida, em tela cheia: "Formatura 🎓" ligando. Atender ou recusar, os dois seguem. */
-function Chamada({ avancar, parado }) {
-  const [estado, setEstado] = useState("tocando"); // tocando | atendeu | recusou
-  useToque(estado === "tocando");
-  const responder = tipo => {
-    if (estado !== "tocando") return;
-    setEstado(tipo);
-    setTimeout(avancar, tipo === "atendeu" ? 1600 : 2200);
-  };
-  const Botao = ({ tipo, cor, rotulo, giro }) => (
+// Botão redondo da chamada (fica fora da Chamada para não ser recriado a cada mudança)
+function BotaoChamada({ cor, rotulo, giro, balanca, onClick }) {
+  return (
     <div className="grid justify-items-center gap-3">
-      <motion.button type="button" onClick={() => responder(tipo)} aria-label={rotulo}
+      <motion.button type="button" onClick={onClick} aria-label={rotulo}
         className={`grid size-[clamp(4.5rem,9vh,6rem)] place-items-center rounded-full ${cor} shadow-[0_10px_30px_rgb(0_0_0/.45)]`}
-        animate={tipo === "atendeu" && estado === "tocando" && !parado ? { y: [0, -10, 0, -6, 0], rotate: [0, -12, 12, -8, 0] } : {}}
-        transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 0.9 }}
+        animate={balanca ? { y: [0, -10, 0, -6, 0], rotate: [0, -12, 12, -8, 0] } : { y: 0, rotate: 0 }}
+        transition={balanca ? { duration: 1.1, repeat: Infinity, repeatDelay: 0.9 } : { duration: 0.2 }}
         whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }}>
         <svg viewBox="0 0 24 24" className="size-[45%] fill-white" style={{ transform: `rotate(${giro}deg)` }} aria-hidden="true"><path d={ICONE_FONE} /></svg>
       </motion.button>
       <span className="text-[clamp(1rem,2vh,1.3rem)] font-bold">{rotulo}</span>
     </div>
   );
+}
+
+/* Tela de chamada recebida, em tela cheia: "Formatura 🎓" ligando. Atender ou recusar, os dois seguem. */
+function Chamada({ avancar, parado }) {
+  const [estado, setEstado] = useState("tocando"); // tocando | atendeu | recusou
+  const espera = useRef(null);
+  useToque(estado === "tocando");
+  // se a cena sair antes (Avançar, seta), cancela o avanço pendente: senão pularia duas cenas
+  useEffect(() => () => clearTimeout(espera.current), []);
+  const responder = tipo => {
+    if (estado !== "tocando") return;
+    setEstado(tipo);
+    espera.current = setTimeout(avancar, tipo === "atendeu" ? 1600 : 2200);
+  };
   return (
     <div className="absolute inset-0 overflow-hidden bg-noite">
       <img src={DADOS.fotoDaTurma} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-110 object-cover blur-2xl brightness-50" />
@@ -127,8 +132,8 @@ function Chamada({ avancar, parado }) {
           </p>
         </div>
         <div className="flex w-[min(520px,90vw)] justify-between">
-          <Botao tipo="recusou" cor="bg-[#ff3b30]" rotulo="Recusar" giro={135} />
-          <Botao tipo="atendeu" cor="bg-[#34c759]" rotulo="Atender" giro={0} />
+          <BotaoChamada cor="bg-[#ff3b30]" rotulo="Recusar" giro={135} onClick={() => responder("recusou")} />
+          <BotaoChamada cor="bg-[#34c759]" rotulo="Atender" giro={0} balanca={estado === "tocando" && !parado} onClick={() => responder("atendeu")} />
         </div>
       </div>
     </div>
@@ -183,7 +188,7 @@ function Cena({ nome, fechar, parado, avancar }) {
   if (nome === "chamada") return <Chamada avancar={avancar} parado={parado} />;
   if (nome === "autor") return (
     <motion.div className="grid justify-items-center gap-3 text-center"
-      initial={{ opacity: 0, y: 16 }} animate={{ opacity: [0, 1, 1, 0], y: [16, 0, 0, -10] }} transition={{ duration: parado ? 0.01 : 5.5, times: [0, 0.18, 0.8, 1], ease: "easeInOut" }}>
+      initial={parado ? false : { opacity: 0, y: 16 }} animate={parado ? { opacity: 1 } : { opacity: [0, 1, 1, 0], y: [16, 0, 0, -10] }} transition={parado ? { duration: 0 } : { duration: 5.5, times: [0, 0.18, 0.8, 1], ease: "easeInOut" }}>
       <p className="text-[clamp(1.1rem,2.6vw,1.7rem)] font-bold tracking-wide text-white/85">Site desenvolvido por:</p>
       <p className="font-titulo text-[clamp(3rem,10vw,8rem)] leading-none uppercase [text-shadow:0_4px_18px_rgb(3_23_58/.35)]">{DADOS.creditos?.autor || "Matheus Garcia"}</p>
     </motion.div>
