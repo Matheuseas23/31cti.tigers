@@ -7,6 +7,9 @@ import { Botao, mola } from "./pecas.jsx";
 
 const ANOS = [[2024, "1º ano"], [2025, "2º ano"], [2026, "3º ano"]];
 const TELA = [1280, 800]; // o site é aberto como numa tela de computador e reduzido
+// No celular, girar em 3D um card com site ao vivo dentro deixava pedaços pretos (bug de desenho do Android, 03/12).
+// Lá os cards só deslizam e crescem, sem giro. PC e telão continuam com o 3D.
+const CELULAR = typeof matchMedia !== "undefined" && matchMedia("(max-width: 1023px)").matches;
 
 /* O site de verdade, só montado perto da tela (poupa memória). Sem internet, fica a foto. */
 function SiteAoVivo({ p, raiz, ativo, margem = "250px 0px" }) {
@@ -79,8 +82,8 @@ function Projeto({ p, i, raiz, ativo, ativar }) {
   const lado = i % 2 ? 1 : -1; // par à esquerda, ímpar à direita
   const { scrollYProgress } = useScroll({ target: ref, container: raiz, offset: ["start end", "end start"] });
   const s = useSpring(scrollYProgress, { stiffness: 120, damping: 26 });
-  const giro = useTransform(s, [0, 0.38, 0.62, 1], parado ? [0, 0, 0, 0] : [lado * -26, 0, 0, lado * 12]);
-  const tomba = useTransform(s, [0, 0.38, 0.62, 1], parado ? [0, 0, 0, 0] : [16, 0, 0, -10]);
+  const giro = useTransform(s, [0, 0.38, 0.62, 1], parado || CELULAR ? [0, 0, 0, 0] : [lado * -26, 0, 0, lado * 12]);
+  const tomba = useTransform(s, [0, 0.38, 0.62, 1], parado || CELULAR ? [0, 0, 0, 0] : [16, 0, 0, -10]);
   const x = useTransform(s, [0, 0.38], parado ? [0, 0] : [lado * 120, 0]);
   const escala = useTransform(s, [0, 0.4, 0.6, 1], parado ? [1, 1, 1, 1] : [0.8, 1, 1, 0.9]);
   const textoX = useTransform(s, [0, 0.42], parado ? [0, 0] : [lado * -90, 0]);
@@ -88,7 +91,7 @@ function Projeto({ p, i, raiz, ativo, ativar }) {
   const chegou = useInView(ref, { root: raiz, once: true, margin: "-35% 0px -35% 0px" });
   const Moldura = p.rola ? motion.button : motion.div;
   return (
-    <li ref={ref} className="relative grid items-center gap-6 pl-12 lg:grid-cols-2 lg:gap-28 lg:pl-0" style={{ perspective: 1400 }}>
+    <li ref={ref} className="relative grid items-center gap-6 pl-12 lg:grid-cols-2 lg:gap-28 lg:pl-0" style={CELULAR ? undefined : { perspective: 1400 }}>
       {/* o ponto do commit */}
       <span aria-hidden="true" className="absolute top-6 left-4 z-10 -translate-x-1/2 lg:top-1/2 lg:left-1/2 lg:-translate-y-1/2">
         <motion.i className="block size-6 rounded-full border-4 border-black bg-ouro" initial={{ scale: 0 }} animate={{ scale: chegou ? 1 : 0.5, backgroundColor: chegou ? "#e8a13c" : "#4b87d5" }} transition={{ type: "spring", stiffness: 320, damping: 12 }} />
