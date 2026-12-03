@@ -9,7 +9,9 @@ const LOG = [
   "0 erros. Muitas memórias.",
   "Atividade concluída: 6/6"
 ];
-const TEMPO_CREDITOS = 6 + DADOS.alunos.length * 0.7;
+// Créditos: a sala inteira (DADOS.turma); sem a lista, quem mandou recado
+const NOMES = DADOS.turma?.length ? DADOS.turma : DADOS.alunos.map(a => a.nome);
+const TEMPO_CREDITOS = 6 + NOMES.length * 0.7;
 
 // Cenas na ordem, com a duração em segundos. A última fica parada.
 const CENAS = [
@@ -101,7 +103,7 @@ function Cena({ nome, fechar, parado }) {
         el.dataset.ok = "1";
         el.animate([{ transform: "none" }, { transform: `translateY(-${innerHeight + el.offsetHeight}px)` }], { duration: TEMPO_CREDITOS * 1000, fill: "forwards" });
       }}>
-      {DADOS.alunos.map((a, i) => <li key={i}>{a.nome}</li>)}
+      {NOMES.map((nome, i) => <li key={i}>{nome}</li>)}
     </ul>
   );
   return (

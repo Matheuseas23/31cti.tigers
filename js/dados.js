@@ -103,6 +103,19 @@ const DADOS = {
     { nome: "Pedro Henrique", foto: "assets/fotos/alunos/pedro-henrique.jpg", recado: "Professor Marcio, depois de 3 anos aguentando a gente, você merece até um prêmio KKKKK. Foram muitas aulas, trabalhos, códigos que não funcionavam e bugs que eu nem tinha paciência de fazer. Obrigado por todos os ensinamentos e pela paciência! Sentirei falta das suas aulas, mas acho que você vai sentir mais falta da gente (ou não kk). E vê se pega leve no mounjaro, professor!" }
   ],
 
+  // A sala inteira (43), em ordem alfabética: aparece nos créditos do final
+  turma: [
+    "Ana Clara Botelho", "Arthur Moreira", "Arthur Sodré", "Brenno Sena", "Bryan Emerson",
+    "Daniel Landim", "Davi Moisés Cratz", "Eloísa Cândido", "Erika Rodrigues", "Eros Max",
+    "Eyshila", "Felipe Lorenzo Chaves", "Geovanna Rodrigues", "Gustavo Lima", "Gustavo Vinic",
+    "Hellen", "Jéssica Caetano", "José Guilherme", "Kauan Ferreira", "Kauê Marques",
+    "Leciane Leonardo", "Letícia Nascimento", "Luan Ferreira", "Luís Otávio", "Maria Eduarda Schilder",
+    "Mariane Mendes", "Matheus Garcia", "Matheus Masson", "Matheus Novaes", "Matheus Souza",
+    "Nathan Arkhanjo", "Otávio Lima", "Paulo Henrique", "Pedro Henrique", "Pedro Otávio",
+    "Pedro Xavier", "Pietra Cavalcanti", "Raphael Brandão", "Sophia Batista", "Sophia Oliveira",
+    "Thiago Tivium", "Victoria Duque", "Vitor Garcia"
+  ],
+
   // Tarefa 5: a carta. Um item por parágrafo
   carta: [
     "[A carta da turma entra aqui.]",
