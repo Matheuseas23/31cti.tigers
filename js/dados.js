@@ -100,7 +100,8 @@ const DADOS = {
     { nome: "Matheus Novaes", foto: "assets/fotos/alunos/novaes.jpg", recado: "Obrigado por todos os ensinamentos" },
     // Masson = Matheus Masson
     { nome: "Masson", foto: "assets/fotos/alunos/masson.jpg", recado: "Márcio, eu agradeço muito por todos esses anos tendo aula com você, pude aprender muita coisa e a forma que você ensinava é o que deixava tudo mais fácil. Cada aula foi maravilhosa, tinha dia que a gente brincava, dava risada e se divertia muito, lembro até hoje de  quando você estava cantando uma música de Karaokê e deixou todos chocados de tão Bonito que cantou. Quero dizer que vou sentir muita saudade de você e agradeço muito por cada ensinamento e momentos engraçados." },
-    { nome: "Pedro Henrique", foto: "assets/fotos/alunos/pedro-henrique.jpg", recado: "Professor Marcio, depois de 3 anos aguentando a gente, você merece até um prêmio KKKKK. Foram muitas aulas, trabalhos, códigos que não funcionavam e bugs que eu nem tinha paciência de fazer. Obrigado por todos os ensinamentos e pela paciência! Sentirei falta das suas aulas, mas acho que você vai sentir mais falta da gente (ou não kk). E vê se pega leve no mounjaro, professor!" }
+    { nome: "Pedro Henrique", foto: "assets/fotos/alunos/pedro-henrique.jpg", recado: "Professor Marcio, depois de 3 anos aguentando a gente, você merece até um prêmio KKKKK. Foram muitas aulas, trabalhos, códigos que não funcionavam e bugs que eu nem tinha paciência de fazer. Obrigado por todos os ensinamentos e pela paciência! Sentirei falta das suas aulas, mas acho que você vai sentir mais falta da gente (ou não kk). E vê se pega leve no mounjaro, professor!" },
+    { nome: "Bryan", foto: "assets/fotos/alunos/bryan.jpg", recado: "Amo o meu xoxonho🩷" }
   ],
 
   // A sala inteira (43), em ordem alfabética: aparece nos créditos do final
