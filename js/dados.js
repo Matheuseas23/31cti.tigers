@@ -25,7 +25,8 @@ const DADOS = {
     { ano: "3º ano", texto: "Terceirão & terceirinho" },
     { ano: "3º ano", texto: "Trote do pijama", foto: "assets/fotos/trote-pijama.jpg" },   // foto: (opcional) aparece em cima do texto
     { ano: "3º ano", texto: "Inter 26", foto: "assets/fotos/inter-arquibancada.jpg" },
-    { ano: "3º ano", titulo: "O maior erro de código da sala", texto: "A banca do TCC, quando a maioria dos servidores dos grupos parou de funcionar" }
+    // depoisDoTcc: true = aparece logo depois dos TCCs, antes do último projeto (Minhas Músicas)
+    { ano: "3º ano", titulo: "O maior erro de código da sala", texto: "A banca do TCC, quando a maioria dos servidores dos grupos parou de funcionar", depoisDoTcc: true }
   ],
 
   // Linha do tempo (abre com o git log): sites ao vivo. rola: true = dá para clicar no card e rolar o site.
