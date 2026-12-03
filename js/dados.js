@@ -41,7 +41,7 @@ const DADOS = {
     { nome: "Projeto Quicklist", ano: 2025, data: "8 jun 2025", hash: "15925be", commit: "Organização dos itens do array utilizando a função sort", url: "https://projeto-quicklist.vercel.app", foto: "quicklist" },
     { nome: "Projeto Notícias", ano: 2025, data: "8 jun 2025", hash: "179f091", commit: "Adição dos efeitos de hover, estilização da terceira seção e término do projeto", url: "https://noticiasmatheussilva21c.vercel.app", foto: "noticias", rola: true },
     { nome: "Projeto Catálogo de filmes", ano: 2026, data: "3 set 2026", hash: "09fbfd8", commit: "correção de arquivos para o deploy na vercel funcionar e nao dar erro 404", url: "https://cadastro-de-produtos-pi.vercel.app", foto: "filmes" },
-    { nome: "Projeto Minhas Músicas", ano: 2026, data: "26 nov 2026", hash: "53c71d3", commit: "Arrastar as músicas para mudar a ordem", url: "https://musicas-frontend-nine.vercel.app", foto: "musicas", rola: true }
+    { nome: "Projeto Minhas Músicas", ano: 2026, data: "26 nov 2026", hash: "53c71d3", commit: "Arrastar as músicas para mudar a ordem", coroa: "Último Projeto. O fim de um ciclo", url: "https://musicas-frontend-nine.vercel.app", foto: "musicas", rola: true }
   ],
 
   // Sites da Edutec: aparecem juntos no fim do 2º ano da linha do tempo. Campos dos sites iguais aos do TCC, logo abaixo.

@@ -252,7 +252,7 @@ function Pagina({ fechar }) {
                 {DADOS.historia.filter(h => h.ano === nome).map((h, i) => (
                   <motion.li key={i} className={`rounded-2xl border px-6 py-4 text-center text-[1.15em] wrap-anywhere ${h.destaque ? "border-white/45 bg-[#1c4a8f] shadow-[0_0_40px_rgb(110_170_255/.35)]" : "border-white/25 bg-noite"}`} initial={{ opacity: 0, scale: 0.7, rotate: i % 2 ? 4 : -4 }} whileInView={{ opacity: 1, scale: 1, rotate: 0 }} viewport={{ once: true, amount: 0.6 }} transition={{ ...mola, delay: i * 0.08 }}>
                     {h.foto && <img src={h.foto} alt={h.texto} loading="lazy" className="mx-auto mb-3 w-full rounded-xl object-cover" />}
-                    {h.titulo && <p className="mb-1 text-[.7em] font-bold tracking-wider text-ouro uppercase">{h.titulo}</p>}
+                    {h.titulo && <p className="mb-1 text-[.7em] font-bold tracking-wider text-[#bcd8ff] uppercase">{h.titulo}</p>}
                     {h.texto}
                   </motion.li>
                 ))}
