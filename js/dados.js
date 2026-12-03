@@ -68,10 +68,12 @@ const DADOS = {
   tcc: [
     { nome: "Vertex", url: "https://site-vertex.vercel.app/inicio/index.html", foto: "tcc-vertex" },
     { nome: "Cuidado Eterno", url: "https://tcc-site-dusky.vercel.app/pags/detalhes.html", foto: "tcc-cuidado-eterno", rola: true },
-    { nome: "Maturebox", url: "https://www.matureboxinc.com.br", foto: "tcc-maturebox", rola: true, selo: "Matheus Garcia ajudou a conectar o backend com o protótipo" },
+    { nome: "Maturebox", url: "https://www.matureboxinc.com.br", foto: "tcc-maturebox", rola: true },   // selo da ajuda do Matheus tirado a pedido dele (03/12)
     { nome: "Inovatech", url: "https://inovatech-tcc.vercel.app", foto: "tcc-inovatech", rola: true },
     { nome: "Readapt", url: "https://readapt-frontend.vercel.app/", foto: "tcc-readapt", rola: true },
-    { nome: "VisionTech", url: "https://med-tech-tcc.vercel.app/", foto: "tcc-visiontech", rola: true }
+    { nome: "VisionTech", url: "https://med-tech-tcc.vercel.app/", foto: "tcc-visiontech", rola: true },
+    // Dev Minds (EcoIncubadora): ao vivo só aparece a tela de login, então fica o print do painel, tirado com uma conta de teste (03/12)
+    { nome: "Dev Minds", url: "https://frontend-incubadora-tcc.vercel.app/", foto: "tcc-devminds", soFoto: true }
   ],
 
   // Tarefa 3: quem fala isso? (frases da arte do Terceirão)
