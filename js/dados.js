@@ -126,5 +126,8 @@ const DADOS = {
 
   // Final
   fotoDaTurma: "assets/fotos/turma.jpg",   // a foto principal da turma (na escadaria)
+  // recado da sala toda: escrito pelo Claude a pedido do Matheus, juntando o que os recados repetem (03/12/2026)
+  // aparece no final, depois da foto e antes dos créditos. Parágrafos separados por linha em branco.
+  recadoDaTurma: "Marcio,\n\nForam três anos de aulas, trabalhos, provas (inclusive aquela prova escrita do primeiro ano), códigos que não rodavam e um \"Rodou?\" logo em seguida. A gente brincou, exagerou e levou bronca, e quase sempre merecia. Mas depois de cada bronca vinha a sua risada, e é disso que a gente mais vai lembrar.\n\nVocê ensinou muito mais do que HTML, CSS e JavaScript. Ensinou a não desistir quando o código quebra, despertou em muita gente a paixão pelo TI e foi, ao mesmo tempo, professor, conselheiro e amigo. Teve conversa, fofoca, um karaokê que deixou todo mundo de boca aberta e até churrasco na sua casa.\n\nObrigado pela paciência (a gente sabe que precisou de muita), por acreditar na turma e por aceitar ser o nosso paraninfo. Que Deus abençoe você e sua família sempre.\n\nCom carinho,\n31CTI Tigers 🐯",
   musica: ""                // ex.: "assets/musica.mp3"
 };

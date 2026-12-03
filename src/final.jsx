@@ -12,6 +12,9 @@ const LOG = [
 // Créditos: a sala inteira (DADOS.turma); sem a lista, quem mandou recado
 const NOMES = DADOS.turma?.length ? DADOS.turma : DADOS.alunos.map(a => a.nome);
 const TEMPO_CREDITOS = 6 + NOMES.length * 0.7;
+// Recado da sala toda (DADOS.recadoDaTurma): tempo de leitura calmo, pelo número de palavras
+const RECADO = (DADOS.recadoDaTurma || "").split(/\n\s*\n/).filter(Boolean);
+const TEMPO_RECADO = 8 + RECADO.join(" ").split(/\s+/).length * 0.28;
 
 // Cenas na ordem, com a duração em segundos. A última fica parada.
 const CENAS = [
@@ -19,6 +22,7 @@ const CENAS = [
   { nome: "tempo", s: 4.4 },
   { nome: "memoria", s: 4.6 },
   { nome: "foto", s: 6.5 },
+  ...(RECADO.length ? [{ nome: "recado", s: TEMPO_RECADO }] : []),
   { nome: "creditos", s: TEMPO_CREDITOS },
   { nome: "obrigado", s: 0 }
 ];
@@ -95,6 +99,17 @@ function Cena({ nome, fechar, parado }) {
     <motion.div initial={{ scale: 1.15, rotate: 3 }} animate={{ scale: 1, rotate: -1 }} transition={{ duration: parado ? 0 : 6, ease: "easeOut" }}>
       <Foto src={DADOS.fotoDaTurma} alt="Foto da turma 31CTI" vazio="[foto da turma com o Marcio]" className="h-[min(70vh,700px)] w-[min(1050px,90vw)] border-[10px] border-solid border-white shadow-2xl" />
     </motion.div>
+  );
+  if (nome === "recado") return (
+    <div className="max-h-[88vh] w-[min(1000px,92vw)] overflow-y-auto text-[clamp(1rem,min(2.1vw,2.7vh),1.5rem)] leading-[1.55] [text-shadow:0_1px_8px_rgb(3_23_58/.55)]">
+      {RECADO.map((p, i) => {
+        const ultimo = i === RECADO.length - 1, primeiro = i === 0;
+        return (
+          <motion.p key={i} className={`mb-[.9em] whitespace-pre-line ${primeiro ? "font-pincel text-[1.6em]" : ""} ${ultimo ? "text-right font-bold text-ouro" : ""}`}
+            initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: parado ? 0 : 0.3 + i * 1.3, duration: 0.7 }}>{p}</motion.p>
+        );
+      })}
+    </div>
   );
   if (nome === "creditos") return (
     <ul className={`text-center text-[clamp(1.5rem,4vw,2.6rem)] leading-[1.9] font-bold [text-shadow:0_1px_8px_rgb(3_23_58/.5)] ${parado ? "max-h-[85vh] overflow-y-auto" : "absolute inset-x-0 top-full"}`}
