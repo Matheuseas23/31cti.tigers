@@ -169,8 +169,9 @@ function Quiz({ feito, concluir }) {
   }
   function retorno() {
     if (item.certa === null) return "[a turma precisa confirmar quem fala isso]";
-    if (item.certa === resposta) return "Rodou de primeira!";
-    return `Deu erro! Quem fala isso é ${item.certa === "professor" ? "o professor" : "a turma"}.`;
+    // 03/12, pedido do Matheus: "Correto" ou "Incorreto" (antes era "Rodou de primeira!" / "Deu erro!")
+    if (item.certa === resposta) return "Correto!";
+    return `Incorreto! Quem fala isso é ${item.certa === "professor" ? "o professor" : "a turma"}.`;
   }
 
   return (
